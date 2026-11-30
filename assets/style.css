@@ -261,6 +261,14 @@ summary { cursor: pointer; }
 .official-forecast { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
 .official-forecast summary { min-height: 2.4rem; padding: .2rem 0; color: var(--teal-dark); font-weight: 710; }
 .official-forecast p + p { margin-top: .4rem; }
+.windy-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: .25rem;
+  font-size: .9rem;
+  font-weight: 680;
+}
 
 .trip {
   --ring: #b4ecf1;

@@ -22,6 +22,8 @@ The refresh and deployment run together. The workflow does not need permission t
 
 Sources: [Open-Meteo Ensemble API](https://open-meteo.com/en/docs/ensemble-api), [NWS API](https://www.weather.gov/documentation/services-web-api), [ECCC Whistler bulletin](https://weather.gc.ca/data/forecast/fpcn11.cwvr.html). The dashboard links directly to official resort and highway reports.
 
+Each resort's daily forecast links to [Windy.com's model comparison](https://community.windy.com/topic/7930/tutorial-how-to-compare-all-forecast-models-for-a-specific-location) at the same latitude and longitude. View differences in forecast timing, wind and temperature there. Windy serves that comparison on its own site. The dashboard's scheduled forecast and model-member odds use the sources above.
+
 ## Driving coverage
 
 - The public [WSDOT Mountain Pass Reports feed](https://data.wsdot.wa.gov/arcgis/rest/services/TravelInformation/TravelInfoMtPassReports/FeatureServer/0) supplies road surfaces, road weather and directional restrictions. Crystal shows the Greenwater approach first, with Chinook Pass as a separate east-side report. Stevens shows the US 2 summit report. The feed sometimes omits the agency report time. The dashboard shows when it retrieved each report, clearly labels missing agency times, and links to official pass pages.

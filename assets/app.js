@@ -1,7 +1,7 @@
 const resorts = {
-  crystal: { name: "Crystal Mountain", region: "Washington", elevation: "1,701 m", agency: "NWS point forecast" },
-  stevens: { name: "Stevens Pass", region: "Washington", elevation: "1,500 m", agency: "NWS point forecast" },
-  whistler: { name: "Whistler Blackcomb", region: "British Columbia", elevation: "1,850 m", agency: "Environment Canada · village" },
+  crystal: { name: "Crystal Mountain", region: "Washington", elevation: "1,701 m", agency: "NWS point forecast", point: ["46.9354", "-121.4741"] },
+  stevens: { name: "Stevens Pass", region: "Washington", elevation: "1,500 m", agency: "NWS point forecast", point: ["47.7448", "-121.0890"] },
+  whistler: { name: "Whistler Blackcomb", region: "British Columbia", elevation: "1,850 m", agency: "Environment Canada · village", point: ["50.0714", "-122.9572"] },
 };
 const tripDates = ["2027-03-05", "2027-03-06", "2027-03-07"];
 const tz = "America/Los_Angeles";
@@ -92,8 +92,14 @@ function officialForecast(agency, source) {
     <p><strong>${escapeHTML(source.period)}</strong> · ${escapeHTML(source.text)}</p></details>`;
 }
 
+function windyLink(name, [lat, lon]) {
+  const url = `https://www.windy.com/multimodel/${lat}/${lon}?${lat},${lon},10`;
+  return `<a class="windy-link" href="${url}" target="_blank" rel="noopener noreferrer"
+    aria-label="Compare models on Windy.com for ${name} (opens in a new tab)">Compare models on Windy.com</a>`;
+}
+
 function mountainCards(key, data) {
-  const { name, region, elevation, agency } = resorts[key];
+  const { name, region, elevation, agency, point } = resorts[key];
   const { ensemble, official } = data;
   const days = ensemble?.days.filter(day => day.date >= today()) || [];
   const available = Boolean(days.length);
@@ -123,6 +129,7 @@ function mountainCards(key, data) {
       ${available ? dailyOverview(days, name, stale) + weatherDetails(days, name, modelNotes)
         : "<p>No usable ensemble guidance for upcoming dates.</p>"}
       ${officialForecast(agency, official)}
+      ${windyLink(name, point)}
     </div>
   </section>`;
   return { summary, detail };
