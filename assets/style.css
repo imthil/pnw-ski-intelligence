@@ -423,6 +423,10 @@ footer a { color: inherit; }
   .daily-overview .day-badge { padding-inline: .3rem; gap: .23rem; }
 }
 
+@media (max-width: 22.5rem) {
+  .brand span { display: none; }
+}
+
 @media (forced-colors: active) {
   .pulse { forced-color-adjust: none; }
   .unit-switch button[aria-pressed="true"] { border: 2px solid Highlight; }
