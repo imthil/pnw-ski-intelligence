@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Daily ensemble ski-weather outlooks for Crystal Mountain, Stevens Pass and Whistler Blackcomb.">
   <title>PNW Ski Intelligence</title>
-  <link rel="stylesheet" href="assets/style.css">
-  <script src="assets/app.js" defer></script>
+  <link rel="stylesheet" href="assets/style.css?v=driving-1">
+  <script src="assets/app.js?v=driving-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#outlook-title">Skip to forecast</a>
@@ -24,6 +24,19 @@
     <section class="weekend" aria-labelledby="weekend-title">
       <div><p id="weekend-dates" class="eyebrow">SATURDAY + SUNDAY</p><h2 id="weekend-title">Weekend comparison</h2></div>
       <div id="weekend-call" class="weekend-call">Waiting for model guidance.</div>
+    </section>
+    <section aria-labelledby="outlook-title">
+      <div class="section-head">
+        <div><p class="eyebrow">7-DAY OUTLOOK</p><h2 id="outlook-title">Mountain forecasts</h2></div>
+        <p>Snow ranges show the middle 80% of eligible ensemble totals. Forecast points represent one elevation per resort.</p>
+      </div>
+      <div id="resort-grid" class="resort-grid"></div>
+    </section>
+    <section class="trip" id="trip" aria-labelledby="trip-title">
+      <p class="eyebrow">MARCH 5–7, 2027</p>
+      <h2 id="trip-title">Whistler trip outlook</h2>
+      <div id="trip-forecast"><p>Before the dates enter forecast range, plan for variable winter conditions. Use the village and mountain forecasts separately when comparing freezing levels.</p></div>
+      <a href="#whistler-driving">Sea to Sky driving report</a>
     </section>
     <section id="driving" class="driving" aria-labelledby="driving-title">
       <div class="section-head">
@@ -60,19 +73,6 @@
           <a href="https://www.drivebc.ca/cameras/689">DriveBC · Sea to Sky camera</a>
         </article>
       </div>
-    </section>
-    <section aria-labelledby="outlook-title">
-      <div class="section-head">
-        <div><p class="eyebrow">7-DAY OUTLOOK</p><h2 id="outlook-title">Mountain forecasts</h2></div>
-        <p>Snow ranges show the middle 80% of eligible ensemble totals. Forecast points represent one elevation per resort.</p>
-      </div>
-      <div id="resort-grid" class="resort-grid"></div>
-    </section>
-    <section class="trip" id="trip" aria-labelledby="trip-title">
-      <p class="eyebrow">MARCH 5–7, 2027</p>
-      <h2 id="trip-title">Whistler trip outlook</h2>
-      <div id="trip-forecast"><p>Before the dates enter forecast range, plan for variable winter conditions. Use the village and mountain forecasts separately when comparing freezing levels.</p></div>
-      <a href="#whistler-driving">Sea to Sky driving report</a>
     </section>
     <section class="method" id="method" aria-labelledby="method-title">
       <div><p class="eyebrow">FORECAST METHOD</p><h2 id="method-title">How to read the odds</h2></div>
