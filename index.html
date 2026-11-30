@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Daily ensemble ski-weather outlooks for Crystal Mountain, Stevens Pass and Whistler Blackcomb.">
+  <title>PNW Ski Intelligence</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#outlook-title">Skip to forecast</a>
+  <header class="masthead" id="top">
+    <nav aria-label="Dashboard"><a class="brand" href="#top">PNW / SKI INTELLIGENCE</a><a href="#trip">Whistler trip</a><a href="#method">Method</a></nav>
+    <div class="hero">
+      <p class="eyebrow">PACIFIC NORTHWEST</p>
+      <h1>PNW Ski Intelligence</h1>
+      <p class="dek">Daily snow and ski-weather outlooks for Crystal Mountain, Stevens Pass and Whistler Blackcomb.</p>
+      <div class="status-line" aria-live="polite"><span class="pulse" hidden></span><span id="freshness">Loading forecast…</span></div>
+    </div>
+  </header>
+  <main>
+    <noscript><p class="error">Enable JavaScript to view the forecast snapshot. Official links are available below.</p></noscript>
+    <section class="weekend" aria-labelledby="weekend-title">
+      <div><p id="weekend-dates" class="eyebrow">SATURDAY + SUNDAY</p><h2 id="weekend-title">Weekend comparison</h2></div>
+      <div id="weekend-call" class="weekend-call">Waiting for model guidance.</div>
+    </section>
+    <section aria-labelledby="outlook-title">
+      <div class="section-head">
+        <div><p class="eyebrow">7-DAY OUTLOOK</p><h2 id="outlook-title">Mountain forecasts</h2></div>
+        <p>Snow ranges show the middle 80% of eligible ensemble totals. Forecast points represent one elevation per resort.</p>
+      </div>
+      <div id="resort-grid" class="resort-grid"></div>
+    </section>
+    <section class="trip" id="trip" aria-labelledby="trip-title">
+      <p class="eyebrow">MARCH 5–7, 2027</p>
+      <h2 id="trip-title">Whistler trip outlook</h2>
+      <div id="trip-forecast"><p>Before the dates enter forecast range, plan for variable winter conditions. Use the village and mountain forecasts separately when comparing freezing levels.</p></div>
+    </section>
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div><p class="eyebrow">FORECAST METHOD</p><h2 id="method-title">How to read the odds</h2></div>
+      <div class="method-grid">
+        <article><h3>Powder</h3><p>At least 15 cm of modeled snow in the 24 hours ending 8 a.m., with a ski-hours high at or below 0°C.</p></article>
+        <article><h3>Favorable</h3><p>At least 5 cm in the same snow window, a ski-hours high at or below 2°C and peak sustained 10 m wind at or below 40 km/h.</p></article>
+        <article><h3>Weekend</h3><p>Share of members meeting each threshold on either day. Resorts rank by favorable share, then powder share. Each probability requires at least 20 complete members.</p></article>
+      </div>
+      <p class="method-foot">Ski hours are 9 a.m.–4 p.m. resort local time, sampled hourly before 4 p.m. Model odds are uncalibrated and exclude lift, road and avalanche conditions. See <a href="https://open-meteo.com/en/docs/ensemble-api">Open-Meteo ensemble data</a> and the <a href="https://github.com/imthil/pnw-ski-intelligence">calculation and source notes</a>.</p>
+    </section>
+    <section class="sources" aria-labelledby="operations-title">
+      <div><p class="eyebrow">BEFORE YOU GO</p><h2 id="operations-title">Official reports</h2></div>
+      <div class="source-grid">
+        <article><h3>Crystal Mountain</h3>
+          <a href="https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams">Lifts and mountain report</a>
+          <a href="https://wsdot.com/travel/real-time/mountainpasses/Crystal-to-Greenwater">WSDOT · SR 410</a>
+          <a href="https://forecast.weather.gov/MapClick.php?lat=46.9354&amp;lon=-121.4741">National Weather Service</a>
+        </article>
+        <article><h3>Stevens Pass</h3>
+          <a href="https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx">Lift and terrain status</a>
+          <a href="https://wsdot.com/travel/real-time/mountainpasses/Stevens">WSDOT · US 2</a>
+          <a href="https://forecast.weather.gov/MapClick.php?lat=47.7448&amp;lon=-121.0890">National Weather Service</a>
+        </article>
+        <article><h3>Whistler Blackcomb</h3>
+          <a href="https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx">Lift and terrain status</a>
+          <a href="https://www.drivebc.ca/">DriveBC · Hwy 99</a>
+          <a href="https://weather.gc.ca/en/location/index.html?coords=50.12%2C-122.95">Environment Canada · village</a>
+          <a href="https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/snow-and-weather-report">Resort alpine forecast</a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer><span>PNW Ski Intelligence</span><a href="https://github.com/imthil/pnw-ski-intelligence">Source code</a></footer>
+</body>
+</html>

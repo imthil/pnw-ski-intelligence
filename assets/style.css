@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light;
+  --ink: #102d33;
+  --night: #0b252d;
+  --snow: #f5f8f5;
+  --ice: #dcebea;
+  --lime: #d8ff57;
+  --muted: #4f686c;
+  --line: #bfcfcd;
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--snow); font: 1rem/1.55 system-ui, sans-serif; }
+a { color: inherit; text-underline-offset: .2em; }
+a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #00778c; outline-offset: 4px; }
+.skip { position: absolute; transform: translateY(-150%); padding: .5rem 1rem; background: white; }
+.skip:focus { transform: translateY(0); z-index: 1; }
+.masthead {
+  color: white;
+  background: radial-gradient(ellipse at 83% 42%, #245764 0, transparent 45%), var(--night);
+}
+nav { display: flex; align-items: center; gap: 1.25rem; padding: 1.1rem var(--gutter); border-bottom: 1px solid #ffffff38; }
+nav a { font-size: .9rem; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.brand { margin-right: auto; font-size: .8rem; font-weight: 800; letter-spacing: .08em; }
+.hero { padding: clamp(3rem, 7vw, 6rem) var(--gutter); }
+.eyebrow { margin: 0 0 .65rem; font-size: .875rem; font-weight: 800; letter-spacing: .12em; }
+h1, h2, .card-top h3 { font-family: Georgia, serif; font-weight: 400; line-height: 1.05; }
+h1 { margin: 0; font-size: clamp(3rem, 9vw, 7rem); letter-spacing: -.055em; }
+h2 { margin: .1rem 0; font-size: clamp(2rem, 4.5vw, 3.9rem); letter-spacing: -.045em; }
+.dek { max-width: 39rem; margin: 1.3rem 0; color: #c9d9da; font-size: 1.15rem; }
+.status-line { display: flex; align-items: center; gap: .65rem; font-size: .9rem; }
+.pulse { width: .55rem; height: .55rem; border-radius: 50%; background: var(--lime); flex: none; }
+.pulse.stale { background: #ffb44f; }
+main > section { padding: clamp(2.5rem, 5vw, 5rem) var(--gutter); }
+.weekend { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; background: var(--lime); }
+.weekend-call { border-left: 1px solid #617620; padding-left: 2rem; min-width: 0; }
+.weekend-lead { display: block; margin-bottom: .4rem; font-size: 1.2rem; }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 1.8rem; }
+.section-head > p { max-width: 28rem; color: var(--muted); margin: 0; }
+.resort-grid { display: grid; gap: 1rem; }
+.resort-card { background: white; border: 1px solid var(--line); padding: clamp(1rem, 3vw, 2rem); min-width: 0; }
+.card-top { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.card-top h3 { margin: .3rem 0 1rem; font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.location, .provenance { color: var(--muted); font-size: .875rem; }
+.flag { display: inline-block; font-size: .875rem; font-weight: 750; background: #ffebcb; color: #55340b; padding: .2rem .55rem; border-radius: .2rem; }
+.metrics { margin: 0; }
+.metrics div { display: flex; justify-content: space-between; gap: 1rem; }
+.metrics dd { margin: 0; font-weight: 750; white-space: nowrap; }
+.storm { padding: .75rem 1rem; background: var(--ice); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table-scroll table { min-width: 39rem; }
+th, td { padding: .5rem .6rem; text-align: left; border-bottom: 1px solid #53746d47; }
+thead th { font-size: .875rem; }
+td small { font-size: .8rem; opacity: .8; white-space: nowrap; }
+.weekend table { font-size: .95rem; }
+.official-forecast { border-top: 1px solid var(--line); }
+.official-forecast p:last-child { margin-bottom: 0; }
+.trip { background: var(--night); color: white; }
+.trip p { max-width: 48rem; }
+.trip table th, .trip table td { border-color: #ffffff45; }
+.method-grid, .source-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.method-grid p, .method-foot { max-width: 58rem; color: var(--muted); }
+.sources { background: var(--ice); }
+.sources a { display: block; margin: .45rem 0; }
+footer { padding: 1.75rem var(--gutter); display: flex; gap: 1rem; justify-content: space-between; background: var(--night); color: #c9d9da; font-size: .875rem; }
+.error { margin: 1rem var(--gutter); padding: 1rem; background: #ffebcb; }
+
+@media (max-width: 720px) {
+  .weekend { grid-template-columns: 1fr; gap: 1rem; }
+  .weekend-call { border-left: 0; border-top: 1px solid #617620; padding: 1rem 0 0; }
+  .section-head { display: block; }
+  .section-head > p { margin-top: 1rem; }
+  .method-grid, .source-grid { grid-template-columns: 1fr; gap: .4rem; }
+  nav { gap: .7rem; flex-wrap: wrap; }
+}

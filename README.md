@@ -1,1 +1,33 @@
-# pnw-ski-intelligence
+# PNW Ski Intelligence
+
+Daily ski-weather guidance for Crystal Mountain, Stevens Pass, and Whistler Blackcomb, including a dedicated March 5–7, 2027 Whistler outlook. The site uses static HTML, CSS and JavaScript. A scheduled GitHub Actions workflow generates and publishes the data at 13:17 UTC each day. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
+
+## Publish
+
+1. Open [Settings → Pages](https://github.com/imthil/pnw-ski-intelligence/settings/pages). Under **Build and deployment → Source**, select **GitHub Actions**.
+2. Open [Refresh and publish ski forecast](https://github.com/imthil/pnw-ski-intelligence/actions/workflows/pages.yml), select **Run workflow**, choose **main**, and confirm. Once the job succeeds, open [the dashboard](https://imthil.github.io/pnw-ski-intelligence/).
+3. Optional. In [Actions secrets](https://github.com/imthil/pnw-ski-intelligence/settings/secrets/actions), select **New repository secret**, name it `GEMINI_API_KEY`, and paste a Gemini API key from a Google AI Studio project on the free tier with billing disabled. The key is used only during the workflow, in an HTTP header. Leave the secret unset for deterministic output.
+
+The refresh and deployment run together. The workflow does not need permission to write repository contents. GitHub can delay scheduled runs and [can disable schedules in inactive public repositories](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+## Forecast interpretation
+
+- Open-Meteo supplies one GFS Ensemble Seamless model at explicitly chosen representative elevations. The updater pairs series by member ID, including the control member, and requires at least 20 members with every hour needed for the test. The displayed fraction provides the numerator and denominator. These are raw model frequencies.
+- For each day, powder means 15 cm or more over the preceding 24 hours ending at 8 a.m. and a high no greater than 0°C from 9 a.m. to just before 4 p.m. Favorable means at least 5 cm, a high no greater than 2°C, and peak sustained 10 m wind no greater than 40 km/h in the same ski-hours window. These editorial thresholds are weather proxies. Model elevation and wind resolution limit precision.
+- Daily and seven-day snow ranges are the 10th to 90th percentiles of complete member totals. The seven-day total uses seven complete local calendar days starting tomorrow. The storm indicator finds the 12-hour window with greatest median snowfall within those dates, requiring a median of at least 5 cm. Temperature, peak wind and freezing level in the table are medians of each eligible member's daytime high, peak sustained wind and median freezing elevation respectively.
+- Weekend odds count the same members across both local days and ask whether either day qualifies. The next complete Saturday and Sunday are compared by favorable share and then powder share. A resort must have current data for both days, and all three resorts must be comparable before a leader appears.
+- Whistler trip dates appear individually as they enter the seven-day window. The site shows a planning note earlier in the season and removes dates that have passed.
+- NWS grid forecasts and Environment and Climate Change Canada's Whistler village bulletin appear separately from ensemble metrics and have their own issue times. Open-Meteo's retrieval time is shown because this endpoint does not expose a model initialization timestamp. Retained data are labeled stale without changing their source timestamp. An empty first snapshot shows unavailable. Stale ensemble guidance is excluded from ranking.
+- Gemini optionally rewrites the short weather comparison. Calculations and resort ranking are always deterministic. With no key, an API error or a rejected response, the workflow uses its built-in summary.
+
+Sources: [Open-Meteo Ensemble API](https://open-meteo.com/en/docs/ensemble-api), [NWS API](https://www.weather.gov/documentation/services-web-api), [ECCC Whistler bulletin](https://weather.gc.ca/data/forecast/fpcn11.cwvr.html). The dashboard links directly to official resort and highway reports.
+
+## Local checks
+
+```sh
+python3 -m unittest discover -s tests -v
+node --check assets/app.js
+python3 -m http.server 8000
+```
+
+To replace the local empty snapshot with live data, run `python3 scripts/update_forecast.py` with network access.

@@ -1,0 +1,67 @@
+name: Refresh and publish ski forecast
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ski-forecast-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/cache/restore@v4
+        with:
+          path: .forecast-cache
+          key: ski-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ski-snapshot-v2-
+      - name: Refresh forecast and prepare static files
+        run: |
+          if [ -f .forecast-cache/forecast.json ]; then
+            cp .forecast-cache/forecast.json data/forecast.json
+          fi
+          python scripts/update_forecast.py
+          mkdir -p .forecast-cache _site/data
+          cp data/forecast.json .forecast-cache/forecast.json
+          cp data/forecast.json _site/data/forecast.json
+          cp -r index.html assets _site/
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .forecast-cache
+          key: ski-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
