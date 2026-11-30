@@ -192,8 +192,16 @@ h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.
   line-height: .99;
   font-variant-numeric: tabular-nums;
 }
-.spotlight-stats { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; }
-.spotlight-stats > span:not(.day-badge) { color: #324d5c; font-size: .875rem; font-weight: 660; }
+.spotlight-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, max-content));
+  gap: .5rem clamp(.55rem, 1.4vw, 1rem);
+  align-items: start;
+  margin-top: .9rem;
+}
+.spotlight-stats > div + div { padding-inline-start: clamp(.55rem, 1.4vw, 1rem); border-inline-start: 1px solid #29495839; }
+.spotlight-stats dt { color: #3e5663; font-size: .875rem; font-weight: 650; line-height: 1.25; }
+.spotlight-stats dd { margin: .28rem 0 0; color: #142b39; font-weight: 750; }
 .spotlight-link {
   display: inline-flex;
   align-items: center;
@@ -204,6 +212,9 @@ h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.
   font-weight: 780;
 }
 .snow-trend {
+  --trend-height: clamp(4.5rem, 10vw, 6rem);
+  --trend-low: #234858;
+  --trend-high: #64869a;
   min-width: 0;
   padding: .9rem 1rem .75rem;
   border: 1px solid #29495833;
@@ -212,35 +223,74 @@ h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.
 }
 .trend-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .35rem .65rem; flex-wrap: wrap; }
 .trend-heading h3 { font-size: 1rem; font-weight: 790; }
-.trend-heading > span, .snow-trend > p { color: #3f5867; font-size: .875rem; }
-.snow-trend ol {
+.trend-heading > span, .trend-note { color: #3f5867; font-size: .875rem; }
+.trend-readout {
   display: flex;
-  justify-content: space-evenly;
-  gap: .25rem;
-  margin: .65rem 0 .45rem;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .15rem .65rem;
+  margin-top: .45rem;
+  color: #354f5e;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.trend-readout strong { color: #142b39; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.snow-trend ol {
+  position: relative;
+  display: flex;
+  margin: .45rem 0 .3rem;
   padding: 0;
   list-style: none;
 }
-.snow-trend li { display: grid; flex: 1; min-width: 0; justify-items: center; gap: .28rem; color: #364e5c; font-size: .875rem; font-weight: 670; }
+.snow-trend ol::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--trend-height);
+  border-bottom: 1px solid #587688;
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), #3b5b7024 calc(25% - 1px) 25%);
+  content: "";
+}
+.snow-trend li { flex: 1; min-width: 0; }
+.trend-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: .35rem;
+  color: #354f5e;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 670;
+}
+.trend-day:focus-visible { z-index: 1; outline-offset: 0; }
 .trend-track {
   position: relative;
   width: 100%;
-  height: clamp(4.4rem, 11vw, 6.8rem);
-  border-bottom: 1px solid #3b5b704b;
-  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), #3b5b7028 calc(25% - 1px) 25%);
+  height: var(--trend-height);
 }
-.trend-track > span {
+.trend-bar, .trend-zero {
   position: absolute;
-  right: 29%;
-  bottom: var(--bar-bottom);
-  left: 29%;
-  min-height: .2rem;
-  height: var(--bar-size);
-  border-radius: .7rem;
-  background: #538094;
+  inset: auto 0 0;
+  width: min(52%, 1.65rem);
+  margin-inline: auto;
+  border-radius: .27rem .27rem 0 0;
 }
-.trend-first .trend-track > span { background: #234858; }
-.trend-first time { color: #172f3e; font-weight: 850; }
+.trend-bar {
+  height: var(--bar-height);
+  background: linear-gradient(to top, var(--trend-low) var(--low-share), var(--trend-high) var(--low-share));
+}
+.trend-zero { height: .15rem; background: var(--trend-low); }
+.trend-missing { position: absolute; inset: auto 0 .25rem; }
+.trend-label { padding: .13rem 0; width: 100%; max-width: 2.75rem; border-radius: .35rem; }
+.trend-day:hover .trend-label { text-decoration: underline; }
+.trend-day[aria-pressed="true"] .trend-label { color: #fff; background: #213c4b; }
+.trend-note { line-height: 1.4; }
 
 main > section { padding: clamp(2.5rem, 5vw, 4.15rem) var(--gutter); }
 main > .weekend {
@@ -493,7 +543,8 @@ footer a { color: inherit; }
 .error { margin: 1rem var(--gutter); padding: 1rem; color: #653900; background: #fff0d6; }
 
 @media (max-width: 52rem) {
-  .road-grid { grid-template-columns: 1fr; }
+  .road-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .road-card:last-child { grid-column: 1 / -1; }
   .section-head { display: block; }
   .section-head > p { margin-top: .6rem; }
   .table-hint { display: block; }
@@ -501,8 +552,21 @@ footer a { color: inherit; }
   .hero-intro { align-items: start; }
 }
 
-@media (max-width: 56rem) {
+@media (max-width: 48rem) {
+  nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .2rem .5rem;
+    padding-block: .45rem .15rem;
+  }
+  .brand { justify-self: start; }
+  .nav-links { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem; margin-left: 0; }
+  .nav-links a { justify-content: center; padding-inline: .12rem; line-height: 1.25; text-align: center; }
+}
+
+@media (max-width: 42rem) {
   .resort-grid { grid-template-columns: 1fr; gap: .65rem; }
+  .road-grid { grid-template-columns: 1fr; }
   .resort-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
@@ -512,21 +576,10 @@ footer a { color: inherit; }
   .resort-heading { grid-column: 1; grid-row: 1; flex-wrap: wrap; }
   .resort-metric { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; text-align: right; }
   .best-day, .card-link { grid-column: 1 / -1; }
-}
-
-@media (max-width: 48rem) {
-  nav { flex-wrap: wrap; gap: .15rem .55rem; padding-block: .4rem; }
-  .nav-links { flex-basis: 100%; justify-content: start; margin-left: 0; }
-  .nav-links a:first-child { padding-left: 0; }
-}
-
-@media (max-width: 42rem) {
   .spotlight-controls { display: flex; }
   .spotlight-controls button { flex: 1; padding-inline: .35rem; }
   .spotlight-snow dd { font-size: clamp(2.65rem, 11vw, 3.7rem); }
   .snow-trend { padding-inline: .65rem; }
-  .nav-links { gap: 0 .55rem; }
-  .nav-links a { padding-inline: .35rem; }
   main > .weekend { grid-template-columns: 1fr; gap: .95rem; }
   .weekend-table th, .weekend-table td { padding-inline: .47rem; }
   .method-grid, .source-grid { grid-template-columns: 1fr; gap: .65rem; }
@@ -542,6 +595,8 @@ footer a { color: inherit; }
 @media (forced-colors: active) {
   .pulse { forced-color-adjust: none; }
   .unit-switch button[aria-pressed="true"] { border: 2px solid Highlight; }
-  .spotlight-controls button[aria-pressed="true"], .trend-track > span { border: 2px solid Highlight; }
+  .spotlight-controls button[aria-pressed="true"], .trend-day[aria-pressed="true"] .trend-label { outline: 2px solid Highlight; outline-offset: -2px; }
+  .snow-trend { --trend-low: CanvasText; --trend-high: GrayText; }
+  .trend-bar, .trend-zero { forced-color-adjust: none; }
   .weekend-table .is-leader th { border-inline-start: .22rem solid Highlight; }
 }

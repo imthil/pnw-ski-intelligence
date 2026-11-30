@@ -71,23 +71,30 @@ function upcomingDays(ensemble) {
   return ensemble?.days.filter(day => day.date >= first) || [];
 }
 
+function snowTrendReading(day) {
+  return `<time datetime="${day.date}">${formatDay(day.date)}</time>
+    <strong>${day.snow_cm ? range(day.snow_cm) : "Unavailable"}</strong>`;
+}
+
 function drawSnowTrend(days, upper) {
   if (!days.some(day => day.snow_cm)) return "";
   const items = days.map((day, i) => {
     const [low, high] = day.snow_cm || [];
-    const valid = Number.isFinite(low) && Number.isFinite(high);
-    const position = valid ? `--bar-bottom:${low / upper * 100}%;--bar-size:${(high - low) / upper * 100}%` : "";
-    return `<li${i === 0 ? ' class="trend-first"' : ""}>
-      <div class="trend-track" aria-hidden="true">${valid ? `<span style="${position}"></span>` : ""}</div>
-      <time datetime="${day.date}" aria-hidden="true">${weekdayLabel.format(new Date(day.date + "T12:00:00Z"))}</time>
-      <span class="sr-only">${formatDay(day.date)}: ${range(day.snow_cm)}</span>
-    </li>`;
+    const bar = high > 0
+      ? `<span class="trend-bar" style="--bar-height:${high / upper * 100}%;--low-share:${low / high * 100}%"></span>`
+      : Number.isFinite(high) ? '<span class="trend-zero"></span>' : '<span class="trend-missing">—</span>';
+    return `<li><button type="button" class="trend-day" data-trend-index="${i}" aria-pressed="${i === 0}">
+      <span class="trend-track" aria-hidden="true">${bar}</span>
+      <span class="trend-label" aria-hidden="true">${weekdayLabel.format(new Date(day.date + "T12:00:00Z"))}</span>
+      <span class="sr-only">${formatDay(day.date)}, ${day.snow_cm ? range(day.snow_cm) : "Unavailable"}</span>
+    </button></li>`;
   }).join("");
-  return `<div class="snow-trend">
-    <div class="trend-heading"><h3>Snow by day</h3><span>${measure("snow", 0, { max: upper })} scale</span></div>
+  return `<section class="snow-trend" aria-labelledby="snow-trend-title">
+    <div class="trend-heading"><h3 id="snow-trend-title">Snow by day</h3><span>${measure("snow", 0, { max: upper })} scale</span></div>
+    <p class="trend-readout">${snowTrendReading(days[0])}</p>
     <ol role="list" aria-label="Daily snowfall ranges">${items}</ol>
-    <p>Each bar spans the middle 80% of model estimates.</p>
-  </div>`;
+    <p class="trend-note">Dark fill reaches the low estimate. The full bar reaches the high estimate.</p>
+  </section>`;
 }
 
 function showSpotlight() {
@@ -110,13 +117,22 @@ function showSpotlight() {
     ${first ? `<dl class="spotlight-snow">
       <dt>Snow by 8 a.m.</dt><dd>${range(first.snow_cm)}</dd>
     </dl>
-    <div class="spotlight-stats">
-      ${dayBadge(first.favorable, stale)}
-      <span>High ${measure("temperature", first.daytime_high_c)}</span>
-      <span>Wind ${measure("wind", first.daytime_peak_wind_kmh)}</span>
-    </div>` : "<p>Forecast data is unavailable for this resort.</p>"}
+    <dl class="spotlight-stats">
+      <div><dt>Ski-weather odds</dt><dd>${dayBadge(first.favorable, stale)}</dd></div>
+      <div><dt>Daytime high</dt><dd>${measure("temperature", first.daytime_high_c)}</dd></div>
+      <div><dt>Peak wind</dt><dd>${measure("wind", first.daytime_peak_wind_kmh)}</dd></div>
+    </dl>` : "<p>Forecast data is unavailable for this resort.</p>"}
     <a class="spotlight-link" href="#${target}" data-forecast="${target}">Full forecast</a>
   </div>${drawSnowTrend(days, upper)}`;
+
+  const chart = spotlightBody.querySelector(".snow-trend");
+  chart?.addEventListener("click", event => {
+    const button = event.target.closest("[data-trend-index]");
+    if (!button || button.getAttribute("aria-pressed") === "true") return;
+    chart.querySelector('[data-trend-index][aria-pressed="true"]').setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+    chart.querySelector(".trend-readout").innerHTML = snowTrendReading(days[Number(button.dataset.trendIndex)]);
+  });
 }
 
 for (const button of featuredButtons) {
