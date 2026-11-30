@@ -14,6 +14,7 @@ const pacificDay = new Intl.DateTimeFormat("en-US", {
 const dayLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC", weekday: "short", month: "short", day: "numeric",
 });
+const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" });
 
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -28,15 +29,49 @@ const age = value => (Date.now() - Date.parse(value)) / 3.6e6;
 const expired = (source, field, hours) => !source || source.retained || !(age(source[field]) <= hours);
 const metric = (value, unit) => value == null ? "—" : escapeHTML(value) + " " + unit;
 const range = value => value ? metric(value.join("–"), "cm") : "—";
+const percent = value => Math.round(100 * value.hits / value.members);
 const odds = value => value
-  ? `${Math.round(100 * value.hits / value.members)}% <small>${escapeHTML(value.hits)}/${escapeHTML(value.members)}</small>`
+  ? `${percent(value)}% <small>${escapeHTML(value.hits)}/${escapeHTML(value.members)}</small>`
   : "—";
 
-function dailyTable(days, name) {
+// Compare the displayed whole percentage so the badge and legend agree at cutoffs.
+function dayStatus(value, stale) {
+  if (stale) return { key: "neutral", label: "Stale", mark: "?" };
+  if (!value) return { key: "neutral", label: "Unavailable", mark: "?" };
+  const chance = percent(value);
+  if (chance >= 60) return { key: "good", label: "Good", mark: "✓" };
+  if (chance >= 30) return { key: "mixed", label: "Mixed", mark: "–" };
+  return { key: "low", label: "Low", mark: "!" };
+}
+
+function dayBadge(value, stale) {
+  const status = dayStatus(value, stale);
+  return `<span class="day-badge day-${status.key}"><span aria-hidden="true">${status.mark}</span> ${status.label}</span>`;
+}
+
+function weekStrip(days, stale) {
+  return `<ul class="week-strip" role="list" aria-label="Daily favorable ski-weather odds">
+    ${days.map(day => {
+      const status = dayStatus(day.favorable, stale);
+      const chance = !stale && day.favorable ? `${percent(day.favorable)}%` : "—";
+      const fullDate = formatDay(day.date);
+      const hint = `${fullDate}: ${status.label}${chance === "—" ? "" : ` · ${chance} favorable odds`}`;
+      return `<li class="day-tile day-${status.key}" title="${escapeHTML(hint)}">
+        <span class="sr-only">${escapeHTML(hint)}</span>
+        <time datetime="${escapeHTML(day.date)}" aria-hidden="true">${weekday.format(new Date(day.date + "T12:00:00Z"))}</time>
+        <span class="day-tile-mark" aria-hidden="true">${status.mark}</span>
+        <span class="day-tile-value" aria-hidden="true">${chance}</span>
+      </li>`;
+    }).join("")}
+  </ul>`;
+}
+
+function dailyTable(days, name, stale) {
   if (!days.length) return "";
   const rows = days.map(d => `<tr>
     <th scope="row">${formatDay(d.date)}</th><td>${range(d.snow_cm)}</td>
-    <td>${odds(d.powder)}</td><td>${odds(d.favorable)}</td>
+    <td>${odds(d.powder)}</td>
+    <td><div class="daily-favorable"><span>${odds(d.favorable)}</span>${dayBadge(d.favorable, stale)}</div></td>
     <td>${metric(d.daytime_high_c, "°C")}</td>
     <td>${metric(d.daytime_peak_wind_kmh, "km/h")}</td>
     <td>${metric(d.freezing_m, "m")}</td></tr>`).join("");
@@ -73,13 +108,14 @@ function mountainCards(key, data) {
     <div class="resort-heading"><div><p class="location">${region}</p><h3>${name}</h3></div>${flag}</div>
     <dl class="resort-metric"><dt>7-day snow</dt><dd>${available ? range(ensemble.snow_cm) : "—"}</dd></dl>
     <p class="resort-meta">${available ? dateRange : "Forecast unavailable"}</p>
+    ${available ? weekStrip(days, stale) : ""}
     <a class="card-link" href="#${target}" data-forecast="${target}" aria-label="View daily forecast for ${name}">View daily forecast</a>
   </article>`;
   const detail = `<details class="forecast-panel">
     <summary id="${target}"><span>${name}</span> <span class="summary-meta">Daily outlook</span></summary>
     <div class="forecast-content">
       <p class="provenance">Forecast elevation ${elevation}${ensemble ? ` · GEFS retrieved ${stamp(ensemble.fetched_at)}` : ""} ${flag}</p>
-      ${available ? `<p class="storm"><strong>Strongest 12-hour snow window</strong> ${stormText}</p>${dailyTable(days, name)}`
+      ${available ? `<p class="storm"><strong>Strongest 12-hour snow window</strong> ${stormText}</p>${dailyTable(days, name, stale)}`
         : "<p>No usable ensemble guidance for upcoming dates.</p>"}
       ${officialForecast(agency, official)}
     </div>
@@ -132,8 +168,9 @@ function showTrip(data) {
   const ensemble = data.resorts.whistler?.ensemble;
   const days = ensemble?.trip_days.filter(day => day.date >= today()) || [];
   if (days.length) {
-    output.innerHTML = `<p>${expired(ensemble, "fetched_at", 36) ? "Stale snapshot · " : ""}GEFS retrieved ${stamp(ensemble.fetched_at)}.
-      March 5–7 dates appear individually as they enter range.</p>${dailyTable(days, "the Whistler trip")}`;
+    const stale = expired(ensemble, "fetched_at", 36);
+    output.innerHTML = `<p>${stale ? "Stale snapshot · " : ""}GEFS retrieved ${stamp(ensemble.fetched_at)}.
+      March 5–7 dates appear individually as they enter range.</p>${dailyTable(days, "the Whistler trip", stale)}`;
   } else if (today() >= "2027-02-26") {
     output.textContent = "A Whistler ensemble forecast for the trip dates is currently unavailable. Check the official village and alpine forecasts below.";
   }

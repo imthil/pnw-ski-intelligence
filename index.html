@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Daily ensemble ski-weather outlooks for Crystal Mountain, Stevens Pass and Whistler Blackcomb.">
   <title>PNW Ski Intelligence</title>
-  <link rel="stylesheet" href="assets/style.css?v=dashboard-2">
-  <script src="assets/app.js?v=dashboard-2" defer></script>
+  <link rel="stylesheet" href="assets/style.css?v=day-status-1">
+  <script src="assets/app.js?v=day-status-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#weekend">Skip to forecast</a>
@@ -39,6 +39,14 @@
       <div class="section-head">
         <div><p class="eyebrow">7-DAY OUTLOOK</p><h2 id="outlook-title">Mountain forecasts</h2></div>
         <p>Compare seven-day snow totals, then open any resort for its daily forecast. Ranges cover the middle 80% of model totals.</p>
+      </div>
+      <div class="day-key">
+        <p><strong>Daily ski-weather outlook</strong><br><span>Based on the chance of favorable conditions. <a href="#method">See the criteria</a></span></p>
+        <ul class="day-key-items" role="list" aria-label="Daily outlook ranges">
+          <li class="day-badge day-good"><span aria-hidden="true">✓</span> Good <span>60%+</span></li>
+          <li class="day-badge day-mixed"><span aria-hidden="true">–</span> Mixed <span>30–59%</span></li>
+          <li class="day-badge day-low"><span aria-hidden="true">!</span> Low <span>0–29%</span></li>
+        </ul>
       </div>
       <div id="resort-grid" class="resort-grid"></div>
       <div id="forecast-details" class="forecast-details"></div>
