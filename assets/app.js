@@ -373,6 +373,51 @@ async function boot() {
 }
 boot();
 
+const terrainGrades = [
+  ["double_black", "Double black", "◆◆"], ["black", "Black", "◆"],
+  ["blue", "Blue", "■"], ["green", "Green", "●"],
+];
+
+function terrainCard(report) {
+  const { lifts, runs, closed } = report || {};
+  const stale = report && (expired(report, "checked_at", 2.5) || expired(report, "reported_at", 24));
+  const unavailable = !lifts && !runs;
+  const liftStatus = lifts ? `<strong>${lifts.open.length}</strong> ${lifts.open.length === 1 ? "lift" : "lifts"} open`
+    : runs ? "Lift status not reported" : "Status not reported";
+  const note = closed ? "Resort reported closed" : lifts?.scheduled
+    ? `${lifts.scheduled} ${lifts.scheduled === 1 ? "lift" : "lifts"} scheduled` : "";
+  const gradeCounts = terrainGrades.map(([key, name, symbol]) => `<div>
+    <dt><span class="terrain-symbol terrain-${key}" aria-hidden="true">${symbol}</span> ${name}</dt>
+    <dd>${runs ? runs[key].length : '<span aria-hidden="true">—</span><span class="sr-only">Not reported</span>'}</dd>
+  </div>`).join("");
+  const groups = [["Lifts", lifts?.open], ...terrainGrades.map(([key, name]) => [name, runs?.[key]])];
+  const names = groups.filter(([, list]) => list?.length).map(([label, list]) =>
+    `<dt>${label}</dt><dd>${list.map(escapeHTML).join(", ")}</dd>`).join("");
+  const time = report && (unavailable ? report.checked_at : report.reported_at);
+  return `<div class="terrain-countline">
+    <p class="terrain-lifts">${liftStatus}</p>
+    ${stale ? '<span class="flag">Last known</span>' : ""}
+  </div>
+  <p class="terrain-sublabel">Open runs</p>
+  <dl class="terrain-grades">${gradeCounts}</dl>
+  ${note ? `<p class="terrain-note">${note}</p>` : ""}
+  ${names ? `<details class="terrain-details"><summary>See what’s open</summary><dl>${names}</dl></details>` : ""}
+  ${time ? `<p class="terrain-time">${unavailable ? "Checked" : "Reported"} <time datetime="${escapeHTML(time)}">${stamp(time)}</time></p>` : ""}`;
+}
+
+async function showTerrain() {
+  const cards = [...document.querySelectorAll("[data-terrain]")];
+  let reports = {};
+  try {
+    const response = await fetch("data/terrain.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("Terrain fetch failed");
+    const data = await response.json();
+    if (data.schema === 1) reports = data.resorts || {};
+  } catch { /* Keep the official reports available when the snapshot cannot load. */ }
+  for (const card of cards) card.innerHTML = terrainCard(reports[card.dataset.terrain]);
+}
+showTerrain();
+
 function roadStale(report, ageLimit = Infinity) {
   return !report || report.retained || !(age(report.checked_at) <= 2.5)
     || Boolean(report.reported_at && !(age(report.reported_at) <= ageLimit));

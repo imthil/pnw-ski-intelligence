@@ -32,7 +32,7 @@ jobs:
           path: .forecast-cache
           key: ski-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ski-snapshot-v2-
-      - name: Refresh weather and road reports and prepare static files
+      - name: Refresh weather, terrain and road reports and prepare static files
         run: |
           if [ -f .forecast-cache/forecast.json ]; then
             cp .forecast-cache/forecast.json data/forecast.json
@@ -50,9 +50,13 @@ jobs:
             cp .forecast-cache/roads.json data/roads.json
           fi
           python -m scripts.update_roads
+          if [ -f .forecast-cache/terrain.json ]; then
+            cp .forecast-cache/terrain.json data/terrain.json
+          fi
+          python -m scripts.update_terrain
           mkdir -p .forecast-cache _site/data
-          cp data/forecast.json data/roads.json data/snow-maps.json .forecast-cache/
-          cp data/forecast.json data/roads.json data/snow-maps.json _site/data/
+          cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json .forecast-cache/
+          cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json _site/data/
           cp -r index.html assets _site/
         env:
           REFRESH_SKI: ${{ github.event_name != 'schedule' || github.event.schedule == '17 13 * * *' }}

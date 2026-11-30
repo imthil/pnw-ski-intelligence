@@ -1,6 +1,6 @@
 # The Daily Gnar
 
-Daily ski-weather guidance and hourly road snapshots for Crystal Mountain, Stevens Pass, and Whistler Blackcomb, including a dedicated March 5–7, 2027 Whistler outlook. The site uses static HTML, CSS and JavaScript. GitHub Actions refreshes road reports at 17 minutes past each hour and refreshes ski weather at 13:17 UTC. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
+Daily ski-weather guidance and hourly terrain and road snapshots for Crystal Mountain, Stevens Pass, and Whistler Blackcomb, including a dedicated March 5–7, 2027 Whistler outlook. The site uses static HTML, CSS and JavaScript. GitHub Actions checks terrain and road reports at 17 minutes past each hour and refreshes ski weather at 13:17 UTC. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
 
 ## Publish
 
@@ -34,6 +34,10 @@ The workflow queries 49 public [Open-Meteo forecast](https://open-meteo.com/en/d
 
 The companion links open Windy's own New snow and Snow depth layers for that resort. Windy serves them on its website. The dashboard snow overlays use the open forecast sources listed above.
 
+## Lifts and runs
+
+The dashboard counts lifts marked open and downhill runs marked open in each resort's four standard difficulties. It lists scheduled lifts separately. The section uses Crystal's [MtnPowder resort feed](https://mtnpowder.com/feed/) and the official terrain boards for [Stevens Pass](https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx) and [Whistler Blackcomb](https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx). Terrain parks and Nordic trails are outside the four-grade totals. An empty reporting board shows dashes. If a source fails, its last snapshot is labeled **Last known**. The same label appears after 2½ hours without a check or when the resort timestamp is over 24 hours old. Each card links to the official report for current operations.
+
 ## Driving coverage
 
 - The public [WSDOT Mountain Pass Reports feed](https://data.wsdot.wa.gov/arcgis/rest/services/TravelInformation/TravelInfoMtPassReports/FeatureServer/0) supplies road surfaces, road weather and directional restrictions. Crystal shows the Greenwater approach first, with Chinook Pass as a separate east-side report. Stevens shows the US 2 summit report. The feed sometimes omits the agency report time. The dashboard shows when it retrieved each report, clearly labels missing agency times, and links to official pass pages.
@@ -48,4 +52,4 @@ node --check assets/app.js
 python3 -m http.server 8000
 ```
 
-To replace the local empty snapshots with live data, run `python3 scripts/update_forecast.py` and `python3 -m scripts.update_roads` with network access.
+To replace the local empty snapshots with live data, run `python3 scripts/update_forecast.py`, `python3 -m scripts.update_terrain`, and `python3 -m scripts.update_roads` with network access.

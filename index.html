@@ -6,8 +6,8 @@
   <meta name="description" content="The Daily Gnar brings snow forecasts, ski-weather odds and driving reports for Crystal Mountain, Stevens Pass and Whistler Blackcomb together.">
   <meta name="theme-color" content="#eff4f3">
   <title>The Daily Gnar</title>
-  <link rel="stylesheet" href="assets/style.css?v=gnar-2">
-  <script type="module" src="assets/app.js?v=gnar-2"></script>
+  <link rel="stylesheet" href="assets/style.css?v=gnar-3">
+  <script type="module" src="assets/app.js?v=gnar-3"></script>
 </head>
 <body>
   <a class="skip" href="#spotlight">Skip to forecast</a>
@@ -19,7 +19,7 @@
         <button type="button" data-unit-system="imperial" aria-pressed="false">Imperial</button>
       </div>
       <div class="nav-links">
-        <a href="#outlook">Forecasts</a><a href="#trip">Whistler trip</a><a href="#driving">Driving</a><a href="#method">Legend</a>
+        <a href="#outlook">Forecasts</a><a href="#terrain">Lifts &amp; runs</a><a href="#trip">Whistler trip</a><a href="#driving">Driving</a><a href="#method">Legend</a>
       </div>
     </nav>
     <p id="unit-announcement" class="sr-only" aria-live="polite"></p>
@@ -49,6 +49,26 @@
         <p id="weekend-verdict" class="weekend-lead">Waiting for model guidance.</p>
         <p id="weekend-help" class="weekend-help"></p>
         <div id="weekend-call" class="weekend-call"></div>
+      </div>
+    </section>
+    <section class="terrain" id="terrain" aria-labelledby="terrain-title">
+      <div class="section-head"><h2 id="terrain-title">Lifts &amp; runs</h2><p>Resort-reported openings. Checked hourly.</p></div>
+      <div class="terrain-grid">
+        <article class="terrain-card">
+          <h3>Crystal Mountain</h3>
+          <div data-terrain="crystal"></div>
+          <a href="https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams" aria-label="Official lift and run report for Crystal Mountain">Official report</a>
+        </article>
+        <article class="terrain-card">
+          <h3>Stevens Pass</h3>
+          <div data-terrain="stevens"></div>
+          <a href="https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx" aria-label="Official lift and run report for Stevens Pass">Official report</a>
+        </article>
+        <article class="terrain-card">
+          <h3>Whistler Blackcomb</h3>
+          <div data-terrain="whistler"></div>
+          <a href="https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" aria-label="Official lift and run report for Whistler Blackcomb">Official report</a>
+        </article>
       </div>
     </section>
     <section id="outlook" aria-labelledby="outlook-title">
