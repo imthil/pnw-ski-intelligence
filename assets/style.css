@@ -37,6 +37,25 @@ main > section { padding: clamp(2.5rem, 5vw, 5rem) var(--gutter); }
 .weekend { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; background: var(--lime); }
 .weekend-call { border-left: 1px solid #617620; padding-left: 2rem; min-width: 0; }
 .weekend-lead { display: block; margin-bottom: .4rem; font-size: 1.2rem; }
+.driving { background: var(--ice); }
+.road-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.road-card { background: white; border: 1px solid var(--line); min-width: 0; padding: clamp(1rem, 2.5vw, 1.65rem); }
+.road-card h3 { margin: 0; font-size: 1.2rem; }
+.road-route { color: var(--muted); margin: .3rem 0 1.15rem; font-weight: 650; }
+.road-card a { display: block; margin: .55rem 0 0; }
+.road-card .provenance { margin: .65rem 0 1rem; }
+.road-card dl { margin: .65rem 0; }
+.road-card dl div + div { margin-top: .55rem; }
+.road-card dt, .road-card summary { font-weight: 700; }
+.road-card dd { margin: .1rem 0 0; }
+.road-card details { margin: .85rem 0; }
+.road-card summary { cursor: pointer; }
+.alternate-road { padding: .7rem 0; border-block: 1px solid var(--line); }
+.road-events { padding-left: 1.25rem; }
+.road-events li + li { margin-top: .9rem; }
+.road-events p { margin: .25rem 0; }
+.road-events time { display: block; color: var(--muted); font-size: .875rem; }
+.closure { color: #902d16; }
 .section-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 1.8rem; }
 .section-head > p { max-width: 28rem; color: var(--muted); margin: 0; }
 .resort-grid { display: grid; gap: 1rem; }
@@ -67,6 +86,10 @@ td small { font-size: .8rem; opacity: .8; white-space: nowrap; }
 .sources a { display: block; margin: .45rem 0; }
 footer { padding: 1.75rem var(--gutter); display: flex; gap: 1rem; justify-content: space-between; background: var(--night); color: #c9d9da; font-size: .875rem; }
 .error { margin: 1rem var(--gutter); padding: 1rem; background: #ffebcb; }
+
+@media (max-width: 850px) {
+  .road-grid { grid-template-columns: 1fr; }
+}
 
 @media (max-width: 720px) {
   .weekend { grid-template-columns: 1fr; gap: 1rem; }

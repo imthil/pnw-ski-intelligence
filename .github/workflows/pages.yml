@@ -4,6 +4,7 @@ on:
     branches: [main]
   schedule:
     - cron: "17 13 * * *"
+    - cron: "17 0-12,14-23 * * *"
   workflow_dispatch:
 
 permissions:
@@ -30,17 +31,24 @@ jobs:
           path: .forecast-cache
           key: ski-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ski-snapshot-v2-
-      - name: Refresh forecast and prepare static files
+      - name: Refresh weather and road reports and prepare static files
         run: |
           if [ -f .forecast-cache/forecast.json ]; then
             cp .forecast-cache/forecast.json data/forecast.json
           fi
-          python scripts/update_forecast.py
+          if [ "$REFRESH_SKI" = "true" ] || [ ! -s .forecast-cache/forecast.json ]; then
+            python scripts/update_forecast.py
+          fi
+          if [ -f .forecast-cache/roads.json ]; then
+            cp .forecast-cache/roads.json data/roads.json
+          fi
+          python -m scripts.update_roads
           mkdir -p .forecast-cache _site/data
-          cp data/forecast.json .forecast-cache/forecast.json
-          cp data/forecast.json _site/data/forecast.json
+          cp data/forecast.json data/roads.json .forecast-cache/
+          cp data/forecast.json data/roads.json _site/data/
           cp -r index.html assets _site/
         env:
+          REFRESH_SKI: ${{ github.event_name != 'schedule' || github.event.schedule == '17 13 * * *' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - uses: actions/cache/save@v4
         continue-on-error: true

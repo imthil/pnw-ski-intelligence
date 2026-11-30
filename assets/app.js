@@ -141,3 +141,72 @@ async function boot() {
   }
 }
 boot();
+
+function roadStale(report, ageLimit = Infinity) {
+  return !report || report.retained || !(age(report.checked_at) <= 2.5)
+    || Boolean(report.reported_at && !(age(report.reported_at) <= ageLimit));
+}
+
+function roadSourceLine(report, agency, pass = false) {
+  const checked = `Checked ${stamp(report.checked_at)}`;
+  const reported = report.reported_at ? `Report issued ${stamp(report.reported_at)}` : "Agency report time unavailable";
+  return `<p class="provenance">${agency} · ${checked}${pass ? ` · ${reported}` : ""}
+    ${roadStale(report, pass ? 12 : Infinity) ? '<b class="flag">Stale</b>' : ""}</p>`;
+}
+
+const missingRoad = "<p>Road snapshot unavailable. Check the official report below.</p>";
+
+function passCard(report) {
+  if (!report) return missingRoad;
+  const rows = [
+    ["Road surface", report.surface],
+    ["Weather at pass", report.weather],
+    ...report.restrictions.map(item => [item.direction, item.text]),
+  ];
+  return `<dl>${rows.map(([key, value]) =>
+    `<div><dt>${escapeHTML(key)}</dt><dd>${escapeHTML(value || "Not reported")}</dd></div>`).join("")}
+    </dl>${roadSourceLine(report, "WSDOT", true)}`;
+}
+
+function driveBCEvents(events) {
+  return `<ul class="road-events">${events.map(event => {
+    const label = event.closure ? "Closure notice" : event.type.replaceAll("_", " ").toLowerCase();
+    return `<li><strong class="${event.closure ? "closure" : ""}">${escapeHTML(label.charAt(0).toUpperCase() + label.slice(1))}</strong>
+      <p>${escapeHTML(event.description)}</p>${event.updated_at
+        ? `<time datetime="${escapeHTML(event.updated_at)}">Notice updated ${stamp(event.updated_at)}</time>` : ""}</li>`;
+  }).join("")}</ul>`;
+}
+
+function whistlerRoadCard(report) {
+  if (!report) return missingRoad;
+  const events = report.events;
+  const content = events.length ? driveBCEvents(events.slice(0, 3))
+    : `<p>${roadStale(report)
+      ? "The retained snapshot had no posted events. Current conditions are unavailable."
+      : "No events were posted for this segment in the latest check. Road surface conditions may still vary."}</p>`;
+  const more = events.length > 3 ? `<details><summary>Show ${events.length - 3} more notices</summary>
+    ${driveBCEvents(events.slice(3))}</details>` : "";
+  return content + more + roadSourceLine(report, "DriveBC");
+}
+
+async function showRoads() {
+  const status = document.querySelector("#road-freshness");
+  try {
+    const response = await fetch("data/roads.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("Road snapshot fetch failed");
+    const data = await response.json();
+    if (data.schema !== 1) throw new Error("Unsupported road snapshot schema");
+    const cards = {};
+    for (const key of ["crystal", "stevens", "chinook"]) cards[key] = passCard(data.passes[key]);
+    cards.whistler = whistlerRoadCard(data.whistler);
+    for (const [key, html] of Object.entries(cards)) {
+      document.querySelector(`[data-road="${key}"]`).innerHTML = html;
+    }
+    status.textContent = data.attempted_at
+      ? `Snapshot attempted ${stamp(data.attempted_at)}. Each report shows its own check time.`
+      : "No road snapshot has been published yet.";
+  } catch {
+    status.textContent = "Driving snapshot unavailable. Official road links are still available.";
+  }
+}
+showRoads();

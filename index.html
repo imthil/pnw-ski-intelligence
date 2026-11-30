@@ -11,7 +11,7 @@
 <body>
   <a class="skip" href="#outlook-title">Skip to forecast</a>
   <header class="masthead" id="top">
-    <nav aria-label="Dashboard"><a class="brand" href="#top">PNW / SKI INTELLIGENCE</a><a href="#trip">Whistler trip</a><a href="#method">Method</a></nav>
+    <nav aria-label="Dashboard"><a class="brand" href="#top">PNW / SKI INTELLIGENCE</a><a href="#driving">Driving</a><a href="#trip">Whistler trip</a><a href="#method">Method</a></nav>
     <div class="hero">
       <p class="eyebrow">PACIFIC NORTHWEST</p>
       <h1>PNW Ski Intelligence</h1>
@@ -25,6 +25,42 @@
       <div><p id="weekend-dates" class="eyebrow">SATURDAY + SUNDAY</p><h2 id="weekend-title">Weekend comparison</h2></div>
       <div id="weekend-call" class="weekend-call">Waiting for model guidance.</div>
     </section>
+    <section id="driving" class="driving" aria-labelledby="driving-title">
+      <div class="section-head">
+        <div><p class="eyebrow">RESORT APPROACHES</p><h2 id="driving-title">Driving conditions</h2></div>
+        <p>Official road snapshots refresh hourly. Check the linked reports before departure for changes and coverage beyond these segments.</p>
+      </div>
+      <p class="provenance" id="road-freshness" aria-live="polite">Loading road reports…</p>
+      <div class="road-grid">
+        <article class="road-card">
+          <h3>Crystal Mountain</h3>
+          <p class="road-route">SR 410 · Greenwater approach</p>
+          <div data-road="crystal"><p>Road snapshot unavailable.</p></div>
+          <a href="https://wsdot.com/travel/real-time/mountainpasses/Crystal-to-Greenwater">WSDOT · Greenwater pass report</a>
+          <details class="alternate-road">
+            <summary>Chinook Pass · separate east approach</summary>
+            <p>Chinook Pass is east of the resort turnoff. Use the Greenwater report for the west approach.</p>
+            <div data-road="chinook"><p>Road snapshot unavailable.</p></div>
+            <a href="https://wsdot.com/travel/real-time/mountainpasses/chinook">WSDOT · Chinook Pass report</a>
+          </details>
+          <a href="https://www.crystalmountainresort.com/discover-crystal/getting-here">Crystal Mountain Boulevard access</a>
+        </article>
+        <article class="road-card">
+          <h3>Stevens Pass</h3>
+          <p class="road-route">US 2 · Stevens Pass summit</p>
+          <div data-road="stevens"><p>Road snapshot unavailable.</p></div>
+          <a href="https://wsdot.com/travel/real-time/mountainpasses/Stevens">WSDOT · pass report and cameras</a>
+          <a href="https://wsdot.com/travel/real-time/roadconditions">WSDOT · highway alerts</a>
+        </article>
+        <article class="road-card" id="whistler-driving">
+          <h3>Whistler Blackcomb</h3>
+          <p class="road-route">Highway 99 · Horseshoe Bay to Whistler</p>
+          <div data-road="whistler"><p>Road snapshot unavailable.</p></div>
+          <a href="https://www.drivebc.ca/">DriveBC · live road map</a>
+          <a href="https://www.drivebc.ca/cameras/689">DriveBC · Sea to Sky camera</a>
+        </article>
+      </div>
+    </section>
     <section aria-labelledby="outlook-title">
       <div class="section-head">
         <div><p class="eyebrow">7-DAY OUTLOOK</p><h2 id="outlook-title">Mountain forecasts</h2></div>
@@ -36,6 +72,7 @@
       <p class="eyebrow">MARCH 5–7, 2027</p>
       <h2 id="trip-title">Whistler trip outlook</h2>
       <div id="trip-forecast"><p>Before the dates enter forecast range, plan for variable winter conditions. Use the village and mountain forecasts separately when comparing freezing levels.</p></div>
+      <a href="#whistler-driving">Sea to Sky driving report</a>
     </section>
     <section class="method" id="method" aria-labelledby="method-title">
       <div><p class="eyebrow">FORECAST METHOD</p><h2 id="method-title">How to read the odds</h2></div>

@@ -1,6 +1,6 @@
 # PNW Ski Intelligence
 
-Daily ski-weather guidance for Crystal Mountain, Stevens Pass, and Whistler Blackcomb, including a dedicated March 5–7, 2027 Whistler outlook. The site uses static HTML, CSS and JavaScript. A scheduled GitHub Actions workflow generates and publishes the data at 13:17 UTC each day. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
+Daily ski-weather guidance and hourly road snapshots for Crystal Mountain, Stevens Pass, and Whistler Blackcomb, including a dedicated March 5–7, 2027 Whistler outlook. The site uses static HTML, CSS and JavaScript. GitHub Actions refreshes road reports at 17 minutes past each hour and refreshes ski weather at 13:17 UTC. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
 
 ## Publish
 
@@ -22,6 +22,12 @@ The refresh and deployment run together. The workflow does not need permission t
 
 Sources: [Open-Meteo Ensemble API](https://open-meteo.com/en/docs/ensemble-api), [NWS API](https://www.weather.gov/documentation/services-web-api), [ECCC Whistler bulletin](https://weather.gc.ca/data/forecast/fpcn11.cwvr.html). The dashboard links directly to official resort and highway reports.
 
+## Driving coverage
+
+- The public [WSDOT Mountain Pass Reports feed](https://data.wsdot.wa.gov/arcgis/rest/services/TravelInformation/TravelInfoMtPassReports/FeatureServer/0) supplies road surfaces, road weather and directional restrictions. Crystal shows the Greenwater approach first, with Chinook Pass as a separate east-side report. Stevens shows the US 2 summit report. The feed sometimes omits the agency report time. The dashboard shows when it retrieved each report, clearly labels missing agency times, and links to official pass pages.
+- [DriveBC Open511](https://api.open511.gov.bc.ca/help), from the Government of British Columbia, supplies currently published Highway 99 road conditions, closures and other notices in the Sea to Sky corridor from Horseshoe Bay to Whistler. A notice may apply to scheduled work. See its timing details and the DriveBC map. An empty list means the feed returned no events for the segment.
+- If a feed fails, its retained snapshot is marked stale and retains its previous check time. A report also becomes stale after 2½ hours without a successful check, or after 12 hours when WSDOT provides an agency timestamp. Agency links stay visible in all states. The dashboard covers the named segments and pass reports. Consult the official maps for the full route.
+
 ## Local checks
 
 ```sh
@@ -30,4 +36,4 @@ node --check assets/app.js
 python3 -m http.server 8000
 ```
 
-To replace the local empty snapshot with live data, run `python3 scripts/update_forecast.py` with network access.
+To replace the local empty snapshots with live data, run `python3 scripts/update_forecast.py` and `python3 -m scripts.update_roads` with network access.
