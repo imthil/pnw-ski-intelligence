@@ -1,7 +1,11 @@
+import { measure, mountUnitControls } from "./units.js?v=1";
+
+mountUnitControls(document);
+
 const resorts = {
-  crystal: { name: "Crystal Mountain", region: "Washington", elevation: "1,701 m", agency: "NWS point forecast", point: ["46.9354", "-121.4741"] },
-  stevens: { name: "Stevens Pass", region: "Washington", elevation: "1,500 m", agency: "NWS point forecast", point: ["47.7448", "-121.0890"] },
-  whistler: { name: "Whistler Blackcomb", region: "British Columbia", elevation: "1,850 m", agency: "Environment Canada · village", point: ["50.0714", "-122.9572"] },
+  crystal: { name: "Crystal Mountain", region: "Washington", elevation: 1701, agency: "NWS point forecast", point: ["46.9354", "-121.4741"] },
+  stevens: { name: "Stevens Pass", region: "Washington", elevation: 1500, agency: "NWS point forecast", point: ["47.7448", "-121.0890"] },
+  whistler: { name: "Whistler Blackcomb", region: "British Columbia", elevation: 1850, agency: "Environment Canada · village", point: ["50.0714", "-122.9572"] },
 };
 const tripDates = ["2027-03-05", "2027-03-06", "2027-03-07"];
 const tz = "America/Los_Angeles";
@@ -26,8 +30,7 @@ function today() {
 }
 const age = value => (Date.now() - Date.parse(value)) / 3.6e6;
 const expired = (source, field, hours) => !source || source.retained || !(age(source[field]) <= hours);
-const metric = (value, unit) => value == null ? "—" : escapeHTML(value) + " " + unit;
-const range = value => value ? metric(value.join("–"), "cm") : "—";
+const range = value => value ? measure("snow", value[0], { max: value[1] }) : "—";
 const percent = value => Math.round(100 * value.hits / value.members);
 const odds = value => value
   ? `${percent(value)}% <small>${escapeHTML(value.hits)}/${escapeHTML(value.members)}</small>`
@@ -68,9 +71,9 @@ function dailyOverview(days, name, stale) {
 function weatherDetails(days, name, notes = "") {
   const rows = days.map(d => `<tr>
     <th scope="row">${formatDay(d.date)}</th><td>${odds(d.powder)}</td><td>${odds(d.favorable)}</td>
-    <td>${metric(d.daytime_high_c, "°C")}</td>
-    <td>${metric(d.daytime_peak_wind_kmh, "km/h")}</td>
-    <td>${metric(d.freezing_m, "m")}</td></tr>`).join("");
+    <td>${measure("temperature", d.daytime_high_c)}</td>
+    <td>${measure("wind", d.daytime_peak_wind_kmh)}</td>
+    <td>${measure("altitude", d.freezing_m)}</td></tr>`).join("");
   return `<details class="model-details">
     <summary>Weather and model details</summary>
     ${notes}
@@ -88,7 +91,7 @@ function officialForecast(agency, source) {
   const stale = expired(source, "issued_at", 24) || Date.parse(source.valid_until) < Date.now();
   return `<details class="official-forecast">
     <summary>${agency} ${stale ? '<b class="flag">Stale</b>' : ""}</summary>
-    <p class="provenance">Issued ${stamp(source.issued_at)}</p>
+    <p class="provenance">Issued ${stamp(source.issued_at)} · Agency units</p>
     <p><strong>${escapeHTML(source.period)}</strong> · ${escapeHTML(source.text)}</p></details>`;
 }
 
@@ -108,7 +111,7 @@ function snowMapPanel(key, name, [lat, lon]) {
     </div>
     <p class="snow-map-status" role="status">Loading snow map…</p>
     <div class="snow-map-canvas" role="region" aria-label="Snow map around ${name}" hidden></div>
-    <ul class="snow-map-legend" aria-label="Snow scale in centimeters" hidden></ul>
+    <ul class="snow-map-legend" aria-label="Snow scale" hidden></ul>
     <p class="snow-map-base-note provenance" hidden>Basemap unavailable. The shaded cells show the forecast grid.</p>
     <p class="snow-map-method provenance" hidden>Model estimates at kilometer scale. Select a cell for its estimate. The white dot marks the resort forecast point.</p>
     <div class="snow-map-links">
@@ -119,7 +122,7 @@ function snowMapPanel(key, name, [lat, lon]) {
 }
 
 function openSnowMap(panel) {
-  import("./snow-map.js?v=1")
+  import("./snow-map.js?v=2")
     .then(module => module.showSnowMap(panel))
     .catch(() => {
       panel.querySelector(".snow-map-status").textContent = "Snow map unavailable. The Windy links open the corresponding layers.";
@@ -144,7 +147,7 @@ function mountainCards(key, data) {
   const best = stale ? null : bestDay(days);
   const flag = stale || !available ? `<span class="flag">${available ? "Stale" : "Unavailable"}</span>` : "";
   const target = `forecast-${key}`;
-  const modelNotes = `<p class="provenance">Forecast elevation ${elevation} · GEFS retrieved ${ensemble ? stamp(ensemble.fetched_at) : "unavailable"}</p>
+  const modelNotes = `<p class="provenance">Forecast elevation ${measure("altitude", elevation)} · GEFS retrieved ${ensemble ? stamp(ensemble.fetched_at) : "unavailable"}</p>
     <p class="storm"><strong>Strongest 12-hour snow window</strong> ${stormText}</p>`;
   const summary = `<article class="resort-card">
     <div class="resort-heading"><div><p class="location">${region}</p><h3>${name}</h3></div>${flag}</div>

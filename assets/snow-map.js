@@ -1,3 +1,5 @@
+import { measure } from "./units.js?v=1";
+
 const scales = {
   new: { index: 2, label: "New snow", levels: [0, 1, 5, 10, 20, 35],
          colors: ["#eff7f9", "#b9e2eb", "#72c3dc", "#329bc4", "#216491", "#293974"] },
@@ -75,10 +77,11 @@ function drawLegend(list, scale) {
     const next = scale.levels[index + 1];
     const item = document.createElement("li");
     const sample = document.createElement("span");
+    sample.className = "snow-map-swatch";
     sample.style.backgroundColor = scale.colors[index];
     sample.setAttribute("aria-hidden", "true");
-    const range = next == null ? `${lower}+` : next - lower === 1 ? `${lower}` : `${lower}–${next - 1}`;
-    item.append(sample, `${range} cm`);
+    item.append(sample);
+    item.insertAdjacentHTML("beforeend", measure("snow", lower, { max: next == null ? undefined : next - 1, plus: next == null }));
     return item;
   }));
   const missing = document.createElement("li");
@@ -96,7 +99,7 @@ function renderLayer(panel, map, overlays, L, data, key) {
   const atResort = center?.[scale.index];
   const validity = key === "new" ? `${stamp(data.from)} to ${stamp(data.to)}` : `as of ${stamp(data.from)}`;
   const expired = data.retained || Date.parse(data.to) <= Date.now();
-  status.textContent = `${expired ? "Stale map · " : ""}${scale.label} ${validity}. ${Number.isFinite(atResort) ? `${atResort} cm at the resort point.` : "Resort point unavailable."}`;
+  status.innerHTML = `${expired ? "Stale map · " : ""}${scale.label} ${validity}. ${Number.isFinite(atResort) ? `${measure("snow", atResort)} at the resort point.` : "Resort point unavailable."}`;
   status.classList.toggle("snow-map-stale", expired);
   overlays.clearLayers();
   map.closePopup();
@@ -106,7 +109,7 @@ function renderLayer(panel, map, overlays, L, data, key) {
     if (!Number.isFinite(value)) continue;
     L.rectangle([[lat - dy, lon - dx], [lat + dy, lon + dx]], {
       color: "#3e697e", weight: .6, opacity: .65, fillColor: bucket(value, scale), fillOpacity: .61,
-    }).bindPopup(`${scale.label}: ${value} cm`).addTo(overlays);
+    }).bindPopup(() => `${scale.label}: ${measure("snow", value)}`).addTo(overlays);
   }
   drawLegend(legend, scale);
 }

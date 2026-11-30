@@ -12,6 +12,8 @@ The refresh and deployment run together. The workflow does not need permission t
 
 ## Forecast interpretation
 
+The header offers Metric and Imperial display units, remembered in the current browser. The switch updates snowfall, temperature, wind, elevation, thresholds, and snow maps without changing the forecasts or probabilities. Agency notices retain their original units.
+
 - Open-Meteo supplies one GFS Ensemble Seamless model at explicitly chosen representative elevations. The updater pairs series by member ID, including the control member, and requires at least 20 members with every hour needed for the test. The displayed fraction provides the numerator and denominator. These are raw model frequencies.
 - For each day, powder means 15 cm or more over the preceding 24 hours ending at 8 a.m. and a high no greater than 0°C from 9 a.m. to just before 4 p.m. Favorable means at least 5 cm, a high no greater than 2°C, and peak sustained 10 m wind no greater than 40 km/h in the same ski-hours window. These editorial thresholds are weather proxies. Model elevation and wind resolution limit precision.
 - Daily and seven-day snow ranges are the 10th to 90th percentiles of complete member totals. The seven-day total uses seven complete local calendar days starting tomorrow. The storm indicator finds the 12-hour window with greatest median snowfall within those dates, requiring a median of at least 5 cm. Temperature, peak wind and freezing level in the table are medians of each eligible member's daytime high, peak sustained wind and median freezing elevation respectively.

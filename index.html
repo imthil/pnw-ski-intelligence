@@ -5,18 +5,23 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Daily ensemble ski-weather outlooks for Crystal Mountain, Stevens Pass and Whistler Blackcomb.">
   <title>PNW Ski Intelligence</title>
-  <link rel="stylesheet" href="assets/style.css?v=snow-map-1">
-  <script src="assets/app.js?v=snow-map-1" defer></script>
+  <link rel="stylesheet" href="assets/style.css?v=units-1">
+  <script type="module" src="assets/app.js?v=units-1"></script>
 </head>
 <body>
   <a class="skip" href="#weekend">Skip to forecast</a>
   <header class="masthead" id="top">
     <nav aria-label="Dashboard">
       <a class="brand" href="#top"><span aria-hidden="true">PNW</span> Ski Intelligence</a>
+      <div class="unit-switch" role="group" aria-label="Measurement units">
+        <button type="button" data-unit-system="metric" aria-pressed="true">Metric</button>
+        <button type="button" data-unit-system="imperial" aria-pressed="false">Imperial</button>
+      </div>
       <div class="nav-links">
         <a href="#outlook">Forecasts</a><a href="#trip">Whistler trip</a><a href="#driving">Driving</a><a href="#method">Legend</a>
       </div>
     </nav>
+    <p id="unit-announcement" class="sr-only" aria-live="polite"></p>
     <div class="hero">
       <h1>PNW Ski Intelligence</h1>
       <p class="dek">Snow, ski-weather odds and road reports for three Pacific Northwest resorts.</p>
@@ -97,11 +102,12 @@
         </ul>
       </div>
       <div class="method-grid">
-        <article><h3>Powder</h3><p>At least 15 cm of modeled snow in the 24 hours ending 8 a.m., with a ski-hours high at or below 0°C.</p></article>
-        <article><h3>Favorable</h3><p>At least 5 cm in the same snow window, a ski-hours high at or below 2°C and peak sustained 10 m wind at or below 40 km/h.</p></article>
+        <article><h3>Powder</h3><p>At least <span data-measure="snow" data-value="15">15 cm</span> of modeled snow in the 24 hours ending 8 a.m., with a ski-hours high at or below <span data-measure="temperature" data-value="0" data-precise>0 °C</span>.</p></article>
+        <article><h3>Favorable</h3><p>At least <span data-measure="snow" data-value="5">5 cm</span> in the same snow window, a ski-hours high at or below <span data-measure="temperature" data-value="2" data-precise>2 °C</span> and peak sustained <span data-measure="altitude" data-value="10">10 m</span> wind at or below <span data-measure="wind" data-value="40">40 km/h</span>.</p></article>
         <article><h3>Weekend</h3><p>Share of members meeting each threshold on either day. Resorts rank by favorable share, then powder share. Each probability requires at least 20 complete members.</p></article>
       </div>
       <p class="method-foot">Snow ranges cover the middle 80% of model totals. Ski hours are 9 a.m.–4 p.m. resort local time, sampled hourly before 4 p.m. Model odds are uncalibrated and exclude lift, road and avalanche conditions. See <a href="https://open-meteo.com/en/docs/ensemble-api">Open-Meteo ensemble data</a> and the <a href="https://github.com/imthil/pnw-ski-intelligence">calculation and source notes</a>.</p>
+      <p class="method-foot">The unit switch converts dashboard measurements for display. Agency forecast and road notices keep their source units.</p>
     </section>
     <section class="sources" aria-labelledby="operations-title">
       <div><p class="eyebrow">BEFORE YOU GO</p><h2 id="operations-title">Official reports</h2></div>
