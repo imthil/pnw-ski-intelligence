@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Daily ensemble ski-weather outlooks for Crystal Mountain, Stevens Pass and Whistler Blackcomb.">
-  <title>PNW Ski Intelligence</title>
-  <link rel="stylesheet" href="assets/style.css?v=units-2">
-  <script type="module" src="assets/app.js?v=units-1"></script>
+  <meta name="description" content="The Daily Gnar brings snow forecasts, ski-weather odds and driving reports for Crystal Mountain, Stevens Pass and Whistler Blackcomb together.">
+  <meta name="theme-color" content="#eff4f3">
+  <title>The Daily Gnar</title>
+  <link rel="stylesheet" href="assets/style.css?v=gnar-1">
+  <script type="module" src="assets/app.js?v=gnar-1"></script>
 </head>
 <body>
-  <a class="skip" href="#weekend">Skip to forecast</a>
+  <a class="skip" href="#spotlight">Skip to forecast</a>
   <header class="masthead" id="top">
     <nav aria-label="Dashboard">
-      <a class="brand" href="#top"><span aria-hidden="true">PNW</span> Ski Intelligence</a>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>The Daily Gnar</a>
       <div class="unit-switch" role="group" aria-label="Measurement units">
         <button type="button" data-unit-system="metric" aria-pressed="true">Metric</button>
         <button type="button" data-unit-system="imperial" aria-pressed="false">Imperial</button>
@@ -23,9 +24,18 @@
     </nav>
     <p id="unit-announcement" class="sr-only" aria-live="polite"></p>
     <div class="hero">
-      <h1>PNW Ski Intelligence</h1>
-      <p class="dek">Snow, ski-weather odds and road reports for three Pacific Northwest resorts.</p>
-      <div class="status-line" aria-live="polite"><span class="pulse" hidden></span><span id="freshness">Loading forecast…</span></div>
+      <div class="hero-intro">
+        <div><p class="eyebrow">Pacific Northwest ski forecast</p><h1>The Daily Gnar</h1></div>
+        <div class="status-line" aria-live="polite"><span class="pulse" hidden></span><span id="freshness">Loading forecast…</span></div>
+      </div>
+      <section class="spotlight" id="spotlight" aria-label="Featured resort forecast" tabindex="-1">
+        <div class="spotlight-controls" role="group" aria-label="Featured resort">
+          <button type="button" data-featured-resort="crystal" aria-label="Crystal Mountain" aria-pressed="false">Crystal</button>
+          <button type="button" data-featured-resort="stevens" aria-label="Stevens Pass" aria-pressed="false">Stevens</button>
+          <button type="button" data-featured-resort="whistler" aria-label="Whistler Blackcomb" aria-pressed="true">Whistler</button>
+        </div>
+        <div id="spotlight-body" class="spotlight-body"><p>Loading the mountain forecast…</p></div>
+      </section>
     </div>
   </header>
   <main>
@@ -44,7 +54,7 @@
     <section id="outlook" aria-labelledby="outlook-title">
       <div class="section-head">
         <div><p class="eyebrow">7-DAY OUTLOOK</p><h2 id="outlook-title">Mountain forecasts</h2></div>
-        <p>Compare seven-day snow totals and find each resort’s best chance for favorable ski weather.</p>
+        <p>Compare seven-day snow totals and the best day at each resort.</p>
       </div>
       <div id="resort-grid" class="resort-grid"></div>
       <div id="forecast-details" class="forecast-details" hidden></div>
@@ -131,6 +141,6 @@
       </div>
     </section>
   </main>
-  <footer><span>PNW Ski Intelligence</span><a href="https://github.com/imthil/pnw-ski-intelligence">Source code</a></footer>
+  <footer><span>The Daily Gnar</span><a href="https://github.com/imthil/pnw-ski-intelligence">Source code</a></footer>
 </body>
 </html>

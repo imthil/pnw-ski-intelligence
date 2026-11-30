@@ -1,4 +1,4 @@
-# PNW Ski Intelligence
+# The Daily Gnar
 
 Daily ski-weather guidance and hourly road snapshots for Crystal Mountain, Stevens Pass, and Whistler Blackcomb, including a dedicated March 5–7, 2027 Whistler outlook. The site uses static HTML, CSS and JavaScript. GitHub Actions refreshes road reports at 17 minutes past each hour and refreshes ski weather at 13:17 UTC. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
 

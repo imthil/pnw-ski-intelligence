@@ -18,6 +18,7 @@ const pacificDay = new Intl.DateTimeFormat("en-US", {
 const dayLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC", weekday: "short", month: "short", day: "numeric",
 });
+const weekdayLabel = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" });
 
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -57,6 +58,72 @@ function bestDay(days) {
     if (day.favorable && (!best || percent(day.favorable) > percent(best.favorable))) best = day;
   }
   return best;
+}
+
+const spotlight = document.querySelector("#spotlight");
+const spotlightBody = document.querySelector("#spotlight-body");
+const featuredButtons = [...spotlight.querySelectorAll("[data-featured-resort]")];
+let featuredResort = "whistler";
+let spotlightData;
+
+function upcomingDays(ensemble) {
+  const first = today();
+  return ensemble?.days.filter(day => day.date >= first) || [];
+}
+
+function drawSnowTrend(days, upper) {
+  if (!days.some(day => day.snow_cm)) return "";
+  const items = days.map((day, i) => {
+    const [low, high] = day.snow_cm || [];
+    const valid = Number.isFinite(low) && Number.isFinite(high);
+    const position = valid ? `--bar-bottom:${low / upper * 100}%;--bar-size:${(high - low) / upper * 100}%` : "";
+    return `<li${i === 0 ? ' class="trend-first"' : ""}>
+      <div class="trend-track" aria-hidden="true">${valid ? `<span style="${position}"></span>` : ""}</div>
+      <time datetime="${day.date}" aria-hidden="true">${weekdayLabel.format(new Date(day.date + "T12:00:00Z"))}</time>
+      <span class="sr-only">${formatDay(day.date)}: ${range(day.snow_cm)}</span>
+    </li>`;
+  }).join("");
+  return `<div class="snow-trend">
+    <div class="trend-heading"><h3>Snow by day</h3><span>${measure("snow", 0, { max: upper })} scale</span></div>
+    <ol role="list" aria-label="Daily snowfall ranges">${items}</ol>
+    <p>Each bar spans the middle 80% of model estimates.</p>
+  </div>`;
+}
+
+function showSpotlight() {
+  if (!spotlightData) return;
+  const { name } = resorts[featuredResort];
+  const ensemble = spotlightData.resorts[featuredResort]?.ensemble;
+  const days = upcomingDays(ensemble);
+  const first = days[0];
+  const stale = expired(ensemble, "fetched_at", 36);
+  const highest = Math.max(1, ...Object.values(spotlightData.resorts)
+    .flatMap(resort => upcomingDays(resort.ensemble).map(day => day.snow_cm?.[1] || 0)));
+  const upper = Math.ceil(highest / 5) * 5;
+  const target = `forecast-${featuredResort}`;
+  spotlight.dataset.resort = featuredResort;
+  for (const button of featuredButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.featuredResort === featuredResort));
+  }
+  spotlightBody.innerHTML = `<div class="spotlight-reading">
+    <div class="spotlight-title"><h2>${name}</h2>${first ? `<span>${formatDay(first.date)}</span>` : ""}</div>
+    ${first ? `<dl class="spotlight-snow">
+      <dt>Snow by 8 a.m.</dt><dd>${range(first.snow_cm)}</dd>
+    </dl>
+    <div class="spotlight-stats">
+      ${dayBadge(first.favorable, stale)}
+      <span>High ${measure("temperature", first.daytime_high_c)}</span>
+      <span>Wind ${measure("wind", first.daytime_peak_wind_kmh)}</span>
+    </div>` : "<p>Forecast data is unavailable for this resort.</p>"}
+    <a class="spotlight-link" href="#${target}" data-forecast="${target}">Full forecast</a>
+  </div>${drawSnowTrend(days, upper)}`;
+}
+
+for (const button of featuredButtons) {
+  button.addEventListener("click", () => {
+    featuredResort = button.dataset.featuredResort;
+    showSpotlight();
+  });
 }
 
 function dailyOverview(days, name, stale) {
@@ -137,7 +204,7 @@ document.addEventListener("toggle", event => {
 function mountainCards(key, data) {
   const { name, region, elevation, agency, point } = resorts[key];
   const { ensemble, official } = data;
-  const days = ensemble?.days.filter(day => day.date >= today()) || [];
+  const days = upcomingDays(ensemble);
   const available = Boolean(days.length);
   const stale = expired(ensemble, "fetched_at", 36);
   const storm = ensemble?.storm;
@@ -231,15 +298,22 @@ function openForecast(target, scroll = false) {
   const panel = /^forecast-(crystal|stevens|whistler)$/.test(target) ? document.getElementById(target) : null;
   panels.hidden = !panel;
   for (const item of panels.children) item.hidden = item !== panel;
+  const resort = panel?.id.slice("forecast-".length);
+  if (resort && resort !== featuredResort) {
+    featuredResort = resort;
+    showSpotlight();
+  }
   if (panel && scroll) panel.scrollIntoView();
   const snow = panel?.querySelector(".snow-map-panel[open]");
   if (snow) openSnowMap(snow);
 }
 
-document.querySelector("#resort-grid").addEventListener("click", event => {
+const openForecastLink = event => {
   const link = event.target.closest("[data-forecast]");
   if (link) openForecast(link.dataset.forecast);
-});
+};
+document.querySelector("#resort-grid").addEventListener("click", openForecastLink);
+spotlightBody.addEventListener("click", openForecastLink);
 window.addEventListener("hashchange", () => openForecast(location.hash.slice(1), true));
 document.querySelector("#forecast-details").addEventListener("click", event => {
   const button = event.target.closest("[data-close-forecast]");
@@ -252,6 +326,7 @@ document.querySelector("#forecast-details").addEventListener("click", event => {
 });
 
 function render(data, failed = false) {
+  spotlightData = data;
   const cards = Object.keys(resorts).map(key => mountainCards(key, data.resorts[key] || {}));
   document.querySelector("#resort-grid").innerHTML = cards.map(card => card.summary).join("");
   document.querySelector("#forecast-details").innerHTML = cards.map(card => card.detail).join("");
@@ -259,13 +334,14 @@ function render(data, failed = false) {
   const pulse = document.querySelector(".pulse");
   pulse.hidden = false;
   pulse.classList.toggle("stale", current < 3);
-  const attempt = data.attempted_at ? ` · Last run ${stamp(data.attempted_at)}` : "";
+  const attempt = data.attempted_at ? ` · ${stamp(data.attempted_at)}` : "";
   document.querySelector("#freshness").textContent = current === 3
-    ? `Current ensemble guidance for all three resorts${attempt}`
+    ? `Forecast current${attempt}`
     : `${failed ? "Forecast file unavailable" : current ? "Partial ensemble coverage" : "No current ensemble coverage"}${attempt}`;
   showWeekend(data);
   showTrip(data);
   openForecast(location.hash.slice(1), true);
+  showSpotlight();
 }
 
 async function boot() {
