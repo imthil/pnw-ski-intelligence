@@ -98,6 +98,39 @@ function windyLink(name, [lat, lon]) {
     aria-label="Compare models on Windy.com for ${name} (opens in a new tab)">Compare models on Windy.com</a>`;
 }
 
+function snowMapPanel(key, name, [lat, lon]) {
+  const windy = `https://www.windy.com/?`;
+  return `<details class="snow-map-panel" data-snow-resort="${key}">
+    <summary>Snow map</summary>
+    <div role="group" class="snow-map-controls" aria-label="Snow layer" hidden>
+      <button type="button" data-snow-layer="new" aria-pressed="true">New snow</button>
+      <button type="button" data-snow-layer="depth" aria-pressed="false">Snow depth</button>
+    </div>
+    <p class="snow-map-status" role="status">Loading snow map…</p>
+    <div class="snow-map-canvas" role="region" aria-label="Snow map around ${name}" hidden></div>
+    <ul class="snow-map-legend" aria-label="Snow scale in centimeters" hidden></ul>
+    <p class="snow-map-base-note provenance" hidden>Basemap unavailable. The shaded cells show the forecast grid.</p>
+    <p class="snow-map-method provenance" hidden>Model estimates at kilometer scale. Select a cell for its estimate. The white dot marks the resort forecast point.</p>
+    <div class="snow-map-links">
+      <a href="${windy}snowAccu,${lat},${lon},10" target="_blank" rel="noopener noreferrer">New snow on Windy.com</a>
+      <a href="${windy}snowcover,${lat},${lon},10" target="_blank" rel="noopener noreferrer">Snow depth on Windy.com</a>
+    </div>
+  </details>`;
+}
+
+function openSnowMap(panel) {
+  import("./snow-map.js?v=1")
+    .then(module => module.showSnowMap(panel))
+    .catch(() => {
+      panel.querySelector(".snow-map-status").textContent = "Snow map unavailable. The Windy links open the corresponding layers.";
+    });
+}
+
+document.addEventListener("toggle", event => {
+  const panel = event.target;
+  if (panel.open && panel.matches(".snow-map-panel")) openSnowMap(panel);
+}, true);
+
 function mountainCards(key, data) {
   const { name, region, elevation, agency, point } = resorts[key];
   const { ensemble, official } = data;
@@ -128,6 +161,7 @@ function mountainCards(key, data) {
       ${flag ? `<p class="forecast-warning">${flag}</p>` : ""}
       ${available ? dailyOverview(days, name, stale) + weatherDetails(days, name, modelNotes)
         : "<p>No usable ensemble guidance for upcoming dates.</p>"}
+      ${snowMapPanel(key, name, point)}
       ${officialForecast(agency, official)}
       ${windyLink(name, point)}
     </div>
@@ -195,6 +229,8 @@ function openForecast(target, scroll = false) {
   panels.hidden = !panel;
   for (const item of panels.children) item.hidden = item !== panel;
   if (panel && scroll) panel.scrollIntoView();
+  const snow = panel?.querySelector(".snow-map-panel[open]");
+  if (snow) openSnowMap(snow);
 }
 
 document.querySelector("#resort-grid").addEventListener("click", event => {

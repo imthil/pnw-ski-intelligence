@@ -24,6 +24,14 @@ Sources: [Open-Meteo Ensemble API](https://open-meteo.com/en/docs/ensemble-api),
 
 Each resort's daily forecast links to [Windy.com's model comparison](https://community.windy.com/topic/7930/tutorial-how-to-compare-all-forecast-models-for-a-specific-location) at the same latitude and longitude. View differences in forecast timing, wind and temperature there. Windy serves that comparison on its own site. The dashboard's scheduled forecast and model-member odds use the sources above.
 
+## Snow maps
+
+Open **Snow map** inside a resort's daily forecast for modeled **New snow** (a 24-hour accumulation) and **Snow depth** (snow on the ground at the beginning of that window). The map refreshes with the daily workflow. Its time window and any retained status are shown in the panel. The layer buttons switch the map and scale, and selecting a square reveals its estimate.
+
+The workflow queries 49 public [Open-Meteo forecast](https://open-meteo.com/en/docs) sample points per resort. Washington uses NOAA RRFS CONUS at roughly 3 km spacing and Whistler uses ECCC HRDPS at roughly 2.5 km. If the regional model is unavailable, the workflow tries NOAA GFS at its coarser 13 km spacing, with the model and spacing shown on the map. The squares summarize nearest model points without elevation downscaling. They represent regional forecast estimates, not measurements of a trail or snow stake. Snowfall hours are added in centimeters, and instantaneous snow depth is converted from meters to centimeters. Open-Meteo data are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The geographic map uses [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+The companion links open Windy's own New snow and Snow depth layers for that resort. Windy serves them on its website. The dashboard snow overlays use the open forecast sources listed above.
+
 ## Driving coverage
 
 - The public [WSDOT Mountain Pass Reports feed](https://data.wsdot.wa.gov/arcgis/rest/services/TravelInformation/TravelInfoMtPassReports/FeatureServer/0) supplies road surfaces, road weather and directional restrictions. Crystal shows the Greenwater approach first, with Chinook Pass as a separate east-side report. Stevens shows the US 2 summit report. The feed sometimes omits the agency report time. The dashboard shows when it retrieved each report, clearly labels missing agency times, and links to official pass pages.

@@ -39,13 +39,19 @@ jobs:
           if [ "$REFRESH_SKI" = "true" ] || [ ! -s .forecast-cache/forecast.json ]; then
             python scripts/update_forecast.py
           fi
+          if [ -f .forecast-cache/snow-maps.json ]; then
+            cp .forecast-cache/snow-maps.json data/snow-maps.json
+          fi
+          if [ "$REFRESH_SKI" = "true" ] || [ ! -s .forecast-cache/snow-maps.json ]; then
+            python -m scripts.update_snow_maps
+          fi
           if [ -f .forecast-cache/roads.json ]; then
             cp .forecast-cache/roads.json data/roads.json
           fi
           python -m scripts.update_roads
           mkdir -p .forecast-cache _site/data
-          cp data/forecast.json data/roads.json .forecast-cache/
-          cp data/forecast.json data/roads.json _site/data/
+          cp data/forecast.json data/roads.json data/snow-maps.json .forecast-cache/
+          cp data/forecast.json data/roads.json data/snow-maps.json _site/data/
           cp -r index.html assets _site/
         env:
           REFRESH_SKI: ${{ github.event_name != 'schedule' || github.event.schedule == '17 13 * * *' }}
