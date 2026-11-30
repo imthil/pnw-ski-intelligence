@@ -54,9 +54,13 @@ jobs:
             cp .forecast-cache/terrain.json data/terrain.json
           fi
           python -m scripts.update_terrain
+          if [ -f .forecast-cache/snow-depth.json ]; then
+            cp .forecast-cache/snow-depth.json data/snow-depth.json
+          fi
+          python -m scripts.update_snow_depth
           mkdir -p .forecast-cache _site/data
-          cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json .forecast-cache/
-          cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json _site/data/
+          cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json data/snow-depth.json .forecast-cache/
+          cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json data/snow-depth.json _site/data/
           cp -r index.html assets _site/
         env:
           REFRESH_SKI: ${{ github.event_name != 'schedule' || github.event.schedule == '17 13 * * *' }}

@@ -435,6 +435,22 @@ main > .terrain { padding-block: clamp(1.8rem, 4vw, 3rem) 0; }
 }
 .resort-card .flag, .forecast-warning .flag { color: #455d69; border-color: #ccd9de; background: #eef3f4; }
 .card-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: auto; font-size: .9rem; font-weight: 720; }
+.card-depth { align-self: stretch; min-width: 0; margin: .8rem 0 .15rem; padding-top: .65rem; border-top: 1px solid var(--line); }
+.depth-reading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .12rem .6rem; }
+.depth-reading > span { color: var(--ink); font-size: .875rem; font-weight: 720; }
+.depth-reading strong { color: var(--teal-dark); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.depth-change { margin-top: .15rem; color: var(--ink); font-size: .875rem; font-weight: 680; }
+.depth-source { margin-top: .25rem; color: var(--muted); font-size: .8125rem; }
+.depth-history > summary, .depth-values > summary { min-height: 2.75rem; padding-block: .6rem; color: var(--teal-dark); font-size: .875rem; font-weight: 680; }
+.depth-figure { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .15rem .4rem; margin: .1rem 0 0; color: var(--muted); font-size: .8125rem; }
+.depth-axis { display: flex; flex-direction: column; align-items: end; justify-content: space-between; }
+.depth-plot { display: block; width: 100%; height: 5.5rem; color: var(--teal-dark); fill: currentColor; }
+.depth-gridline, .depth-line { fill: none; vector-effect: non-scaling-stroke; }
+.depth-gridline { stroke: var(--line); }
+.depth-line { stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.depth-figure figcaption { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .5rem; }
+.depth-table { max-height: 14rem; overflow: auto; border: 1px solid var(--line); border-radius: .4rem; font-size: .875rem; }
+.depth-table thead { position: sticky; top: 0; }
 .forecast-details { margin-top: .9rem; }
 .forecast-panel { min-width: 0; border: 1px solid var(--line); border-radius: .7rem; background: var(--white); }
 summary { cursor: pointer; }
@@ -610,7 +626,7 @@ footer a { color: inherit; }
   }
   .resort-heading { grid-column: 1; grid-row: 1; flex-wrap: wrap; }
   .resort-metric { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; text-align: right; }
-  .best-day, .card-link { grid-column: 1 / -1; }
+  .best-day, .card-depth, .card-link { grid-column: 1 / -1; }
   .spotlight-controls { display: flex; }
   .spotlight-controls button { flex: 1; padding-inline: .35rem; }
   .spotlight-snow dd { font-size: clamp(2.65rem, 11vw, 3.7rem); }

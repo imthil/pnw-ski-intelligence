@@ -234,8 +234,9 @@ function mountainCards(key, data) {
     <p class="storm"><strong>Strongest 12-hour snow window</strong> ${stormText}</p>`;
   const summary = `<article class="resort-card">
     <div class="resort-heading"><div><p class="location">${region}</p><h3>${name}</h3></div>${flag}</div>
-    <dl class="resort-metric"><dt>7-day snow</dt><dd>${available ? range(ensemble.snow_cm) : "—"}</dd></dl>
+    <dl class="resort-metric"><dt>7-day snowfall forecast</dt><dd>${available ? range(ensemble.snow_cm) : "—"}</dd></dl>
     ${best ? `<p class="best-day"><span>Best chance · ${formatDay(best.date)}</span> ${dayBadge(best.favorable, false)}</p>` : ""}
+    <div class="card-depth" data-depth="${key}"></div>
     <a class="card-link" href="#${target}" data-forecast="${target}" aria-label="View daily forecast for ${name}">View daily forecast</a>
   </article>`;
   const detail = `<section class="forecast-panel" id="${target}" aria-labelledby="${target}-title" tabindex="-1" hidden>
@@ -370,8 +371,67 @@ async function boot() {
   } catch {
     render({ resorts: {}, weekend_leaders: [] }, true);
   }
+  showDepth();
 }
 boot();
+
+function depthHistory(history) {
+  if (history.length < 2) return "";
+  const dayOffset = 86_400_000;
+  const times = history.map(([day]) => Date.parse(day));
+  const end = times.at(-1);
+  const start = times[0];
+  const upper = Math.max(20, Math.ceil(Math.max(...history.map(([, cm]) => cm)) / 20) * 20);
+  const points = history.map(([, cm], index) => [
+    (3 + 314 * (times[index] - start) / (end - start)).toFixed(1),
+    (3 + 82 * (1 - cm / upper)).toFixed(1),
+  ]);
+  const line = points.map(([x, y], i) => `${times[i] - times[i - 1] === dayOffset ? "L" : "M"}${x} ${y}`).join(" ");
+  const isolated = points.map(([x, y], i) => times[i] - times[i - 1] === dayOffset
+    || times[i + 1] - times[i] === dayOffset ? "" : `<circle cx="${x}" cy="${y}" r="2"/>`).join("");
+  const readings = history.map(([day, cm]) => `<tr><th scope="row">${formatDay(day)}</th><td>${measure("snow", cm)}</td></tr>`).reverse().join("");
+  return `<details class="depth-history">
+    <summary>View season history</summary>
+    <figure class="depth-figure">
+      <div class="depth-axis"><span>${measure("snow", upper)}</span><span>0</span></div>
+      <svg class="depth-plot" viewBox="0 0 320 88" preserveAspectRatio="none" role="img" aria-label="Daily measured depth. Gaps indicate missing readings.">
+        <path class="depth-gridline" d="M0 3H320 M0 44H320 M0 85H320"/>
+        <path class="depth-line" d="${line}"/>${isolated}
+      </svg>
+      <figcaption><span>${formatDay(history[0][0])}</span><span>${formatDay(history.at(-1)[0])}</span></figcaption>
+    </figure>
+    <details class="depth-values"><summary>Daily readings</summary>
+      <div class="depth-table" tabindex="0" role="region" aria-label="Daily measured snow depth readings">
+        <table><thead><tr><th scope="col">Date</th><th scope="col">Depth</th></tr></thead><tbody>${readings}</tbody></table>
+      </div>
+    </details>
+  </details>`;
+}
+
+function depthCard(report) {
+  const { station, latest, change_7d_cm: change, history = [] } = report || {};
+  const stale = latest && (report.retained || expired(latest, "at", 36));
+  const changeLabel = Number.isFinite(change) ? `${change > 0 ? "+" : ""}${measure("snow", change)} over 7 days`
+    : "7-day change unavailable";
+  return `<div class="depth-reading">
+    <span>Measured snow depth</span><strong>${latest ? measure("snow", latest.cm) : "—"}</strong>
+  </div>
+  <p class="depth-change">${latest ? changeLabel : "No recent reading"}${stale ? ' <span class="flag">Last known</span>' : ""}</p>
+  ${station ? `<p class="depth-source"><a href="${escapeHTML(station.url)}">${escapeHTML(station.name)}</a> · ${measure("altitude", station.elevation_m)}
+    ${latest ? `· <time datetime="${escapeHTML(latest.at)}">${stamp(latest.at)}</time>` : ""}</p>` : ""}
+  ${depthHistory(history)}`;
+}
+
+async function showDepth() {
+  let reports = {};
+  try {
+    const response = await fetch("data/snow-depth.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("Snow depth fetch failed");
+    const data = await response.json();
+    if (data.schema === 1) reports = data.resorts || {};
+  } catch { /* Weather forecasts remain usable if the depth snapshot is unavailable. */ }
+  for (const card of document.querySelectorAll("[data-depth]")) card.innerHTML = depthCard(reports[card.dataset.depth]);
+}
 
 const terrainGrades = [
   ["double_black", "Double black", "◆◆"], ["black", "Black", "◆"],

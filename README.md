@@ -1,6 +1,6 @@
 # The Daily Gnar
 
-Daily ski-weather guidance and hourly terrain and road snapshots for Crystal Mountain, Stevens Pass, and Whistler Blackcomb, including a dedicated March 5–7, 2027 Whistler outlook. The site uses static HTML, CSS and JavaScript. GitHub Actions checks terrain and road reports at 17 minutes past each hour and refreshes ski weather at 13:17 UTC. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
+Daily ski-weather guidance and hourly snow depth, terrain, and road snapshots for Crystal Mountain, Stevens Pass, and Whistler Blackcomb, including a dedicated March 5–7, 2027 Whistler outlook. The site uses static HTML, CSS and JavaScript. GitHub Actions checks observations and operations reports at 17 minutes past each hour and refreshes ski weather at 13:17 UTC. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
 
 ## Publish
 
@@ -34,6 +34,12 @@ The workflow queries 49 public [Open-Meteo forecast](https://open-meteo.com/en/d
 
 The companion links open Windy's own New snow and Snow depth layers for that resort. Windy serves them on its website. The dashboard snow overlays use the open forecast sources listed above.
 
+## Measured snow depth
+
+The mountain cards show total snow on the ground, the observation time and elevation, and the change since the same local date one week earlier. **View season history** charts the latest available observation from each local date since October 1, with gaps for missing dates. The chart includes a daily readings table. The first refresh seeds recent days from the source and later refreshes preserve the growing season trace. The published snapshot can restore the history after a cache eviction. Values older than 36 hours or held after an upstream failure are labeled **Last known**. Readings outside 0–600 cm are discarded. The observations are provisional, and depth varies across a mountain.
+
+Sources are [NWAC Green Valley](https://nwac.us/weather/stations/crystal-mt-green-valley) at 1,899 m, [NWAC Brooks Chair](https://nwac.us/weather/stations/stevens-pass-brooks) at 1,463 m, and the [Whistler Blackcomb resort snow report](https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx) for the Pig Alley plot at 1,650 m. Whistler’s recent daily base-depth history comes from the [Whistler Peak archive of the resort report](https://whistlerpeak.com/snow/history/). The dashboard compares observations from the same source series, and the snow map remains a regional model layer.
+
 ## Lifts and runs
 
 The dashboard counts lifts marked open and downhill runs marked open in each resort's four standard difficulties. It lists scheduled lifts separately. The section uses Crystal's [MtnPowder resort feed](https://mtnpowder.com/feed/) and the official terrain boards for [Stevens Pass](https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx) and [Whistler Blackcomb](https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx). Terrain parks and Nordic trails are outside the four-grade totals. An empty reporting board shows dashes. If a source fails, its last snapshot is labeled **Last known**. The same label appears after 2½ hours without a check or when the resort timestamp is over 24 hours old. Each card links to the official report for current operations.
@@ -52,4 +58,4 @@ node --check assets/app.js
 python3 -m http.server 8000
 ```
 
-To replace the local empty snapshots with live data, run `python3 scripts/update_forecast.py`, `python3 -m scripts.update_terrain`, and `python3 -m scripts.update_roads` with network access.
+To replace the local empty snapshots with live data, run `python3 scripts/update_forecast.py`, `python3 -m scripts.update_snow_depth`, `python3 -m scripts.update_terrain`, and `python3 -m scripts.update_roads` with network access.
