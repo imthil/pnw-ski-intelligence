@@ -14,7 +14,6 @@ const pacificDay = new Intl.DateTimeFormat("en-US", {
 const dayLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC", weekday: "short", month: "short", day: "numeric",
 });
-const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" });
 
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -46,40 +45,42 @@ function dayStatus(value, stale) {
 
 function dayBadge(value, stale) {
   const status = dayStatus(value, stale);
-  return `<span class="day-badge day-${status.key}"><span aria-hidden="true">${status.mark}</span> ${status.label}</span>`;
+  return `<span class="day-badge day-${status.key}"><span aria-hidden="true">${status.mark}</span> ${status.label}${value ? ` <span>${percent(value)}%</span>` : ""}</span>`;
 }
 
-function weekStrip(days, stale) {
-  return `<ul class="week-strip" role="list" aria-label="Daily favorable ski-weather odds">
-    ${days.map(day => {
-      const status = dayStatus(day.favorable, stale);
-      const chance = !stale && day.favorable ? `${percent(day.favorable)}%` : "—";
-      const fullDate = formatDay(day.date);
-      const hint = `${fullDate}: ${status.label}${chance === "—" ? "" : ` · ${chance} favorable odds`}`;
-      return `<li class="day-tile day-${status.key}" title="${escapeHTML(hint)}">
-        <span class="sr-only">${escapeHTML(hint)}</span>
-        <time datetime="${escapeHTML(day.date)}" aria-hidden="true">${weekday.format(new Date(day.date + "T12:00:00Z"))}</time>
-        <span class="day-tile-mark" aria-hidden="true">${status.mark}</span>
-        <span class="day-tile-value" aria-hidden="true">${chance}</span>
-      </li>`;
-    }).join("")}
-  </ul>`;
+function bestDay(days) {
+  let best = null;
+  for (const day of days) {
+    if (day.favorable && (!best || percent(day.favorable) > percent(best.favorable))) best = day;
+  }
+  return best;
 }
 
-function dailyTable(days, name, stale) {
-  if (!days.length) return "";
+function dailyOverview(days, name, stale) {
   const rows = days.map(d => `<tr>
     <th scope="row">${formatDay(d.date)}</th><td>${range(d.snow_cm)}</td>
-    <td>${odds(d.powder)}</td>
-    <td><div class="daily-favorable"><span>${odds(d.favorable)}</span>${dayBadge(d.favorable, stale)}</div></td>
+    <td>${dayBadge(d.favorable, stale)}</td></tr>`).join("");
+  return `<table class="daily-overview" aria-label="Daily forecast for ${escapeHTML(name)}">
+    <thead><tr><th scope="col">Day</th><th scope="col">Snow by 8 a.m.</th><th scope="col">Ski-weather odds</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+function weatherDetails(days, name, notes = "") {
+  const rows = days.map(d => `<tr>
+    <th scope="row">${formatDay(d.date)}</th><td>${odds(d.powder)}</td><td>${odds(d.favorable)}</td>
     <td>${metric(d.daytime_high_c, "°C")}</td>
     <td>${metric(d.daytime_peak_wind_kmh, "km/h")}</td>
     <td>${metric(d.freezing_m, "m")}</td></tr>`).join("");
-  return `<p class="table-hint">Scroll across for wind and freezing level.</p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Daily forecast for ${escapeHTML(name)}">
-    <table class="daily-table"><thead><tr><th scope="col">Day</th><th scope="col">Snow by 8 a.m.</th>
-      <th scope="col">Powder</th><th scope="col">Favorable</th><th scope="col">High</th>
-      <th scope="col">Peak wind</th><th scope="col">Freezing level</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<details class="model-details">
+    <summary>Weather and model details</summary>
+    ${notes}
+    <p class="table-hint">Scroll across for wind and freezing level.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Detailed forecast for ${escapeHTML(name)}">
+      <table class="daily-table"><thead><tr><th scope="col">Day</th>
+        <th scope="col">Powder odds</th><th scope="col">Favorable odds</th><th scope="col">High</th>
+        <th scope="col">Peak wind</th><th scope="col">Freezing level</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>
+  </details>`;
 }
 
 function officialForecast(agency, source) {
@@ -101,42 +102,41 @@ function mountainCards(key, data) {
   const stormText = storm && Date.parse(storm.end) > Date.now()
     ? `${stamp(storm.start)} to ${stamp(storm.end)} · ${range(storm.snow_cm)}`
     : "No upcoming window in this snapshot.";
-  const dateRange = available ? `${formatDay(ensemble.days[0].date)} to ${formatDay(ensemble.days.at(-1).date)}` : "";
+  const best = stale ? null : bestDay(days);
   const flag = stale || !available ? `<span class="flag">${available ? "Stale" : "Unavailable"}</span>` : "";
   const target = `forecast-${key}`;
+  const modelNotes = `<p class="provenance">Forecast elevation ${elevation} · GEFS retrieved ${ensemble ? stamp(ensemble.fetched_at) : "unavailable"}</p>
+    <p class="storm"><strong>Strongest 12-hour snow window</strong> ${stormText}</p>`;
   const summary = `<article class="resort-card">
     <div class="resort-heading"><div><p class="location">${region}</p><h3>${name}</h3></div>${flag}</div>
     <dl class="resort-metric"><dt>7-day snow</dt><dd>${available ? range(ensemble.snow_cm) : "—"}</dd></dl>
-    <p class="resort-meta">${available ? dateRange : "Forecast unavailable"}</p>
-    ${available ? weekStrip(days, stale) : ""}
+    ${best ? `<p class="best-day"><span>Best chance · ${formatDay(best.date)}</span> ${dayBadge(best.favorable, false)}</p>` : ""}
     <a class="card-link" href="#${target}" data-forecast="${target}" aria-label="View daily forecast for ${name}">View daily forecast</a>
   </article>`;
-  const detail = `<details class="forecast-panel">
-    <summary id="${target}"><span>${name}</span> <span class="summary-meta">Daily outlook</span></summary>
+  const detail = `<section class="forecast-panel" id="${target}" aria-labelledby="${target}-title" tabindex="-1" hidden>
+    <div class="forecast-panel-head">
+      <h3 id="${target}-title">${name} <span>daily forecast</span></h3>
+      <button type="button" data-close-forecast aria-label="Close daily forecast for ${name}">Close</button>
+    </div>
     <div class="forecast-content">
-      <p class="provenance">Forecast elevation ${elevation}${ensemble ? ` · GEFS retrieved ${stamp(ensemble.fetched_at)}` : ""} ${flag}</p>
-      ${available ? `<p class="storm"><strong>Strongest 12-hour snow window</strong> ${stormText}</p>${dailyTable(days, name, stale)}`
+      ${flag ? `<p class="forecast-warning">${flag}</p>` : ""}
+      ${available ? dailyOverview(days, name, stale) + weatherDetails(days, name, modelNotes)
         : "<p>No usable ensemble guidance for upcoming dates.</p>"}
       ${officialForecast(agency, official)}
     </div>
-  </details>`;
+  </section>`;
   return { summary, detail };
-}
-
-function weekendOdds(value) {
-  if (!value) return odds(value);
-  const percent = Math.max(0, Math.min(100, 100 * value.hits / value.members));
-  return `<span class="weekend-odds">${odds(value)}</span>
-    <span class="odds-track" aria-hidden="true"><span style="width:${percent}%"></span></span>`;
 }
 
 function showWeekend(data) {
   const { weekend_dates: dates, weekend_leaders: leaders, note } = data;
   const verdict = document.querySelector("#weekend-verdict");
+  const help = document.querySelector("#weekend-help");
   const comparison = document.querySelector("#weekend-call");
   if (!dates?.length || dates[0] < today()) {
     verdict.textContent = "Waiting for a current weekend snapshot.";
     verdict.classList.remove("has-leader");
+    help.textContent = "";
     comparison.innerHTML = "";
     return;
   }
@@ -152,11 +152,16 @@ function showWeekend(data) {
     : "Comparison unavailable";
   verdict.textContent = heading;
   verdict.classList.toggle("has-leader", Boolean(complete));
-  comparison.innerHTML = `<table class="weekend-table" aria-label="Weekend ski weather odds">
+  const leadingOdds = complete ? rows.find(row => row.key === leaders[0])?.stats.favorable : null;
+  help.textContent = leadingOdds
+    ? `${percent(leadingOdds)}% chance of favorable ski weather on at least one day.` : "";
+  comparison.innerHTML = `<details class="weekend-comparison"><summary>Compare all three resorts</summary>
+    <table class="weekend-table" aria-label="Weekend ski weather odds">
     <thead><tr><th scope="col">Resort</th><th scope="col">Favorable</th><th scope="col">Powder</th></tr></thead>
     <tbody>${rows.map(row => `<tr class="${complete && leaders.includes(row.key) ? "is-leader" : ""}"><th scope="row">${row.name}</th>
-      <td>${weekendOdds(row.stats?.favorable)}</td><td>${weekendOdds(row.stats?.powder)}</td></tr>`).join("")}</tbody></table>
-    ${complete && note?.kind === "gemini" ? `<p class="provenance">Gemini summary · ${escapeHTML(note.text)}</p>` : ""}`;
+      <td>${odds(row.stats?.favorable)}</td><td>${odds(row.stats?.powder)}</td></tr>`).join("")}</tbody></table>
+    ${complete && note?.kind === "gemini" ? `<p class="provenance">Gemini summary · ${escapeHTML(note.text)}</p>` : ""}
+    </details>`;
 }
 
 function showTrip(data) {
@@ -170,23 +175,34 @@ function showTrip(data) {
   if (days.length) {
     const stale = expired(ensemble, "fetched_at", 36);
     output.innerHTML = `<p>${stale ? "Stale snapshot · " : ""}GEFS retrieved ${stamp(ensemble.fetched_at)}.
-      March 5–7 dates appear individually as they enter range.</p>${dailyTable(days, "the Whistler trip", stale)}`;
+      March 5–7 dates appear individually as they enter range.</p>
+      ${dailyOverview(days, "the Whistler trip", stale) + weatherDetails(days, "the Whistler trip")}`;
   } else if (today() >= "2027-02-26") {
     output.textContent = "A Whistler ensemble forecast for the trip dates is currently unavailable. Check the official village and alpine forecasts below.";
   }
 }
 
 function openForecast(target, scroll = false) {
-  if (!/^forecast-(crystal|stevens|whistler)$/.test(target)) return;
-  const summary = document.getElementById(target);
-  if (!summary) return;
-  summary.closest("details").open = true;
-  if (scroll) summary.scrollIntoView();
+  const panels = document.querySelector("#forecast-details");
+  const panel = /^forecast-(crystal|stevens|whistler)$/.test(target) ? document.getElementById(target) : null;
+  panels.hidden = !panel;
+  for (const item of panels.children) item.hidden = item !== panel;
+  if (panel && scroll) panel.scrollIntoView();
 }
 
 document.querySelector("#resort-grid").addEventListener("click", event => {
   const link = event.target.closest("[data-forecast]");
   if (link) openForecast(link.dataset.forecast);
+});
+window.addEventListener("hashchange", () => openForecast(location.hash.slice(1), true));
+document.querySelector("#forecast-details").addEventListener("click", event => {
+  const button = event.target.closest("[data-close-forecast]");
+  if (!button) return;
+  const target = button.closest(".forecast-panel").id;
+  const link = document.querySelector(`[data-forecast="${target}"]`);
+  history.replaceState(null, "", "#outlook");
+  openForecast("");
+  link?.focus();
 });
 
 function render(data, failed = false) {

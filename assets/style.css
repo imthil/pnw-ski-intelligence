@@ -25,7 +25,7 @@ body {
 }
 a { color: var(--teal-dark); text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: .13em; }
-a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
@@ -45,14 +45,6 @@ p + p { margin-top: .65rem; }
   background: var(--white);
 }
 .skip:focus { transform: translateY(0); }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 .masthead {
   --ring: #aee9eb;
@@ -89,7 +81,7 @@ nav a, .button-link {
 .nav-links { display: flex; flex-wrap: wrap; gap: .05rem .3rem; }
 .nav-links a { padding: .25rem .66rem; color: #e1eff3; border-radius: .45rem; font-size: .9rem; }
 .nav-links a:hover { background: #ffffff15; text-decoration: underline; }
-.hero { padding: clamp(2rem, 5.2vw, 4.4rem) var(--gutter); }
+.hero { padding: clamp(1.6rem, 3.7vw, 3rem) var(--gutter); }
 .eyebrow {
   margin: 0 0 .5rem;
   color: var(--teal-dark);
@@ -98,14 +90,14 @@ nav a, .button-link {
   letter-spacing: .085em;
   text-transform: uppercase;
 }
-.hero .eyebrow, .trip .eyebrow { color: #b7e2e6; }
-h1 { max-width: 22ch; font-size: clamp(2.55rem, 6.1vw, 4.75rem); font-weight: 780; line-height: 1.04; }
-.dek { max-width: 55ch; margin-top: .9rem; color: #daebef; font-size: clamp(1rem, 2vw, 1.2rem); }
+.trip .eyebrow { color: #b7e2e6; }
+h1 { max-width: 22ch; font-size: clamp(2.35rem, 5.4vw, 4.1rem); font-weight: 780; line-height: 1.04; }
+.dek { max-width: 62ch; margin-top: .7rem; color: #daebef; font-size: clamp(1rem, 2vw, 1.12rem); }
 .status-line {
   display: inline-flex;
   align-items: center;
   gap: .55rem;
-  margin-top: 1.4rem;
+  margin-top: 1rem;
   padding: .4rem .7rem;
   border: 1px solid #bdd9e072;
   border-radius: .55rem;
@@ -119,21 +111,24 @@ main > section { padding: clamp(2.5rem, 5vw, 4.15rem) var(--gutter); }
 main > .weekend {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: 1.6rem 2.4rem;
+  align-items: start;
+  gap: 1rem 2.4rem;
   margin: clamp(1.25rem, 3vw, 2.4rem) var(--gutter) 0;
-  padding: clamp(1rem, 3vw, 2.25rem);
+  padding: clamp(1rem, 2.4vw, 1.8rem);
   border: 1px solid #c3dce1;
   border-top: .24rem solid #2c8290;
   border-radius: var(--radius);
   background: var(--white);
 }
-.weekend-copy h2 { max-width: 12ch; }
-.weekend-lead { margin-top: .8rem; color: var(--ink); font-size: 1.05rem; font-weight: 730; }
+.weekend-overview { min-width: 0; }
+.weekend-lead { margin-top: .1rem; color: var(--ink); font-size: 1.05rem; font-weight: 730; }
 .weekend-lead.has-leader { color: var(--teal-dark); }
-.weekend-help { max-width: 32ch; margin-top: .35rem; color: var(--muted); font-size: .9rem; }
+.weekend-help { margin-top: .2rem; color: var(--muted); font-size: .9rem; }
+.weekend-help:empty { display: none; }
 .weekend-call { min-width: 0; }
 .weekend-call:empty { display: none; }
+.weekend-comparison summary { display: list-item; width: fit-content; padding: .55rem 0 .35rem; color: var(--teal-dark); font-size: .9rem; font-weight: 720; }
+.weekend-comparison table { margin-top: .4rem; }
 .weekend-call .provenance { margin-top: .55rem; }
 table { width: 100%; border-spacing: 0; font-variant-numeric: tabular-nums; }
 th, td { padding: .54rem .7rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
@@ -145,12 +140,6 @@ td small { display: inline-block; margin-left: .1rem; color: var(--muted); font-
 .weekend-table tbody th { line-height: 1.25; font-weight: 680; }
 .weekend-table .is-leader > * { background: #e7f1f6; }
 .weekend-table .is-leader th { box-shadow: inset .2rem 0 0 #467688; }
-.weekend-odds { font-weight: 760; }
-.weekend-odds small { font-weight: 530; }
-.odds-track { display: block; height: .23rem; margin-top: .3rem; border-radius: 1rem; background: #dce8eb; }
-.odds-track span { display: block; height: 100%; border-radius: inherit; background: #29808b; }
-.is-leader .odds-track { background: #d1e4eb; }
-.is-leader .odds-track span { background: #3d7589; }
 
 .section-head { display: flex; justify-content: space-between; align-items: end; gap: 1.25rem 2rem; margin-bottom: 1.3rem; }
 .section-head > p { max-width: 33rem; color: var(--muted); }
@@ -160,25 +149,26 @@ td small { display: inline-block; margin-left: .1rem; color: var(--muted); font-
   align-items: center;
   justify-content: space-between;
   gap: .7rem 1rem;
-  margin-bottom: .9rem;
+  margin-top: 1rem;
   padding: .75rem 1rem;
   border: 1px solid var(--line);
   border-radius: .65rem;
   background: var(--white);
 }
-.day-key p > span { color: var(--muted); font-size: .875rem; }
 .day-key-items { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .day-good { --day-bg: #e6f4e9; --day-ink: #215a32; --day-border: #add4b7; }
 .day-mixed { --day-bg: #fff2ce; --day-ink: #654900; --day-border: #e4cb7b; }
 .day-low { --day-bg: #fceae9; --day-ink: #842c32; --day-border: #e8bbb9; }
 .day-neutral { --day-bg: #eef3f4; --day-ink: #455d69; --day-border: #ccd9de; }
-.day-badge, .day-tile { color: var(--day-ink); border: 1px solid var(--day-border); background: var(--day-bg); }
 .day-badge {
   display: inline-flex;
   align-items: center;
   gap: .33rem;
   padding: .13rem .5rem;
+  color: var(--day-ink);
+  border: 1px solid var(--day-border);
   border-radius: .4rem;
+  background: var(--day-bg);
   font-size: .8125rem;
   font-weight: 750;
   line-height: 1.5;
@@ -211,27 +201,7 @@ td small { display: inline-block; margin-left: .1rem; color: var(--muted); font-
   letter-spacing: -.055em;
   font-variant-numeric: tabular-nums;
 }
-.resort-meta { margin: .28rem 0 .7rem; color: var(--muted); font-size: .875rem; }
-.week-strip {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: .2rem;
-  width: 100%;
-  max-width: 29rem;
-  margin: 0 0 .2rem;
-  padding: 0;
-  list-style: none;
-}
-.day-tile {
-  display: grid;
-  justify-items: center;
-  padding: .3rem 0;
-  border-radius: .4rem;
-  line-height: 1.27;
-}
-.day-tile time { font-size: .875rem; font-weight: 670; }
-.day-tile-mark { font-size: .94rem; font-weight: 820; }
-.day-tile-value { font-size: .8rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.best-day { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .55rem; margin: .85rem 0 .15rem; color: var(--muted); font-size: .875rem; }
 .location, .provenance { color: var(--muted); font-size: .875rem; }
 .flag {
   display: inline-block;
@@ -244,19 +214,39 @@ td small { display: inline-block; margin-left: .1rem; color: var(--muted); font-
   font-weight: 750;
   line-height: 1.35;
 }
+.resort-card .flag, .forecast-warning .flag { color: #455d69; border-color: #ccd9de; background: #eef3f4; }
 .card-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: auto; font-size: .9rem; font-weight: 720; }
-.forecast-details { display: grid; gap: .45rem; margin-top: .9rem; }
+.forecast-details { margin-top: .9rem; }
 .forecast-panel { min-width: 0; border: 1px solid var(--line); border-radius: .7rem; background: var(--white); }
 summary { cursor: pointer; }
-.forecast-panel > summary {
-  padding: .75rem 1rem;
-  color: var(--teal-dark);
-  border-radius: .7rem;
-  font-weight: 730;
+.forecast-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .7rem 1rem;
 }
-.forecast-panel > summary:hover { background: #edf5f6; }
-.summary-meta { margin-left: .3rem; color: var(--muted); font-size: .875rem; font-weight: 550; }
+.forecast-panel-head h3 span { display: inline-block; color: var(--muted); font-size: .875rem; font-weight: 550; }
+.forecast-panel-head button {
+  min-height: 2.75rem;
+  padding: .35rem .65rem;
+  color: var(--teal-dark);
+  border: 1px solid var(--line);
+  border-radius: .42rem;
+  background: var(--white);
+  cursor: pointer;
+  font: inherit;
+  font-size: .875rem;
+}
+.forecast-panel-head button:hover { background: var(--ice); }
 .forecast-content { min-width: 0; padding: 1rem; border-top: 1px solid var(--line); }
+.forecast-warning { margin-bottom: .7rem; }
+.daily-overview { table-layout: fixed; color: var(--ink); border-radius: .45rem; background: var(--white); }
+.daily-overview thead th:nth-child(2) { width: 28%; }
+.daily-overview thead th:last-child { width: 40%; }
+.daily-overview tbody tr:nth-child(even) { background: #f6f9fa; }
+.model-details { margin-top: .7rem; border-top: 1px solid var(--line); }
+.model-details summary { min-height: 2.75rem; padding: .65rem 0; color: var(--teal-dark); font-weight: 710; }
 .storm { margin: .75rem 0; padding: .62rem .85rem; border-left: .2rem solid #4796a0; background: #eaf4f5; }
 .storm strong { margin-right: .4rem; }
 .table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: .52rem; }
@@ -268,8 +258,7 @@ summary { cursor: pointer; }
 .daily-table tbody th { background: var(--white); }
 .daily-table tbody tr:nth-child(even) th { background: #f3f8f9; }
 .daily-table td { white-space: nowrap; }
-.daily-favorable { display: flex; align-items: center; gap: .5rem; }
-.official-forecast { margin-top: .85rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.official-forecast { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
 .official-forecast summary { min-height: 2.4rem; padding: .2rem 0; color: var(--teal-dark); font-weight: 710; }
 .official-forecast p + p { margin-top: .4rem; }
 
@@ -280,6 +269,8 @@ summary { cursor: pointer; }
 }
 .trip p { max-width: 65ch; }
 #trip-forecast { margin: .85rem 0 1rem; color: #e4f1f4; }
+.trip .daily-overview { margin-top: .7rem; }
+.trip .model-details summary { color: #e4f1f4; }
 .trip .table-scroll { margin-top: .6rem; }
 .button-link {
   padding: .45rem .85rem;
@@ -345,8 +336,7 @@ footer a { color: inherit; }
   }
   .resort-heading { grid-column: 1; grid-row: 1; flex-wrap: wrap; }
   .resort-metric { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; text-align: right; }
-  .resort-meta { grid-column: 1; margin-bottom: .55rem; }
-  .week-strip, .card-link { grid-column: 1 / -1; }
+  .best-day, .card-link { grid-column: 1 / -1; }
 }
 
 @media (max-width: 42rem) {
@@ -355,14 +345,14 @@ footer a { color: inherit; }
   .nav-links a { padding-inline: .35rem; }
   .nav-links a:first-child { padding-left: 0; }
   main > .weekend { grid-template-columns: 1fr; gap: .95rem; }
-  .weekend-copy h2 { max-width: none; }
-  .weekend-help { max-width: none; }
   .weekend-table th, .weekend-table td { padding-inline: .47rem; }
   .method-grid, .source-grid { grid-template-columns: 1fr; gap: .65rem; }
   .forecast-content { padding: .75rem; }
+  .daily-overview th, .daily-overview td { padding: .5rem .4rem; font-size: .875rem; }
+  .daily-overview .day-badge { padding-inline: .3rem; gap: .23rem; }
 }
 
 @media (forced-colors: active) {
-  .pulse, .odds-track, .odds-track span { forced-color-adjust: none; }
+  .pulse { forced-color-adjust: none; }
   .weekend-table .is-leader th { border-inline-start: .22rem solid Highlight; }
 }
