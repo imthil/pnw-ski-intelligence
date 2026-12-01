@@ -123,9 +123,6 @@ nav a {
 }
 h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.01; letter-spacing: -.066em; }
 .status-line {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
   padding: .35rem .65rem;
   border: 1px solid #cad8d3;
   border-radius: 1rem;
@@ -133,8 +130,30 @@ h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.
   background: #f9fcf9;
   font-size: .875rem;
 }
-.pulse { width: .5rem; height: .5rem; border-radius: 50%; background: #287c4b; flex: none; }
+.source-status { position: relative; }
+.pulse { display: inline-block; width: .5rem; height: .5rem; margin-inline: .2rem .4rem; border-radius: 50%; background: #287c4b; vertical-align: .06em; }
 .pulse.stale { background: #a65b17; }
+.source-status-panel {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + .45rem) 0 auto auto;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 .4rem 1.15rem #19394520;
+  font-size: .875rem;
+}
+.source-status-panel h2 { font-size: 1rem; letter-spacing: 0; }
+.source-status-panel p { margin-top: .55rem; color: var(--muted); }
+.source-status-panel dl { margin: .4rem 0 0; }
+.source-status-panel dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .05rem .6rem; padding: .22rem 0; }
+.source-status-panel dd { margin: 0; font-variant-numeric: tabular-nums; }
+.source-status-panel .source-limited { color: #77460e; font-weight: 700; }
+.source-status-panel details { margin-top: .55rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+.source-status-panel details summary { color: var(--teal-dark); font-weight: 690; }
 .spotlight {
   padding: clamp(1rem, 2.8vw, 2rem);
   border: 1px solid #b5cbce;
@@ -593,6 +612,8 @@ footer a { color: inherit; }
 .error { margin: 1rem var(--gutter); padding: 1rem; color: #653900; background: #fff0d6; }
 
 @media (max-width: 52rem) {
+  .source-status[open] { flex-basis: 100%; }
+  .source-status-panel { position: static; width: min(23rem, 100%); margin-top: .45rem; }
   .road-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .road-card:last-child { grid-column: 1 / -1; }
   .section-head { display: block; }

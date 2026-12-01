@@ -1,4 +1,5 @@
 import { measure } from "./units.js?v=1";
+import { hourlyFreshness, loadSource } from "./dashboard-data.js?v=1";
 
 const scales = {
   new: { index: 2, label: "New snow", levels: [0, 1, 5, 10, 20, 35],
@@ -17,12 +18,7 @@ let leaflet;
 
 function loadSnapshot() {
   if (!snapshot) {
-    snapshot = fetch("data/snow-maps.json", { cache: "no-cache" }).then(async response => {
-      if (!response.ok) throw new Error("Missing map snapshot");
-      const data = await response.json();
-      if (data.schema !== 1) throw new Error("Unsupported snow map schema");
-      return data.resorts;
-    }).catch(error => {
+    snapshot = loadSource("snow-maps.json", 1).then(data => data.resorts).catch(error => {
       snapshot = null;
       throw error;
     });
@@ -98,7 +94,8 @@ function renderLayer(panel, map, overlays, L, data, key) {
                                        && Math.abs(lon - data.center[1]) < 0.00001);
   const atResort = center?.[scale.index];
   const validity = key === "new" ? `${stamp(data.from)} to ${stamp(data.to)}` : `as of ${stamp(data.from)}`;
-  const expired = data.retained || Date.parse(data.to) <= Date.now();
+  const expired = data.retained || Date.parse(data.to) <= Date.now()
+    || !(Date.now() - Date.parse(data.fetched_at) <= hourlyFreshness * 3_600_000);
   status.innerHTML = `${expired ? "Stale map · " : ""}${scale.label} ${validity}. ${Number.isFinite(atResort) ? `${measure("snow", atResort)} at the resort point.` : "Resort point unavailable."}`;
   status.classList.toggle("snow-map-stale", expired);
   overlays.clearLayers();

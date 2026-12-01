@@ -1,4 +1,5 @@
 import { measure, mountUnitControls } from "./units.js?v=1";
+import { hourlyFreshness, loadDashboard, loadSource } from "./dashboard-data.js?v=1";
 
 mountUnitControls(document);
 
@@ -104,7 +105,7 @@ function showSpotlight() {
   const ensemble = spotlightData.resorts[featuredResort]?.ensemble;
   const days = upcomingDays(ensemble);
   const first = days[0];
-  const stale = expired(ensemble, "fetched_at", 36);
+  const stale = expired(ensemble, "fetched_at", hourlyFreshness);
   const highest = Math.max(1, ...Object.values(spotlightData.resorts)
     .flatMap(resort => upcomingDays(resort.ensemble).map(day => day.snow_cm?.[1] || 0)));
   const upper = Math.ceil(highest / 5) * 5;
@@ -206,7 +207,7 @@ function snowMapPanel(key, name, [lat, lon]) {
 }
 
 function openSnowMap(panel) {
-  import("./snow-map.js?v=2")
+  import("./snow-map.js?v=3")
     .then(module => module.showSnowMap(panel))
     .catch(() => {
       panel.querySelector(".snow-map-status").textContent = "Snow map unavailable. The Windy links open the corresponding layers.";
@@ -223,7 +224,7 @@ function mountainCards(key, data) {
   const { ensemble, official } = data;
   const days = upcomingDays(ensemble);
   const available = Boolean(days.length);
-  const stale = expired(ensemble, "fetched_at", 36);
+  const stale = expired(ensemble, "fetched_at", hourlyFreshness);
   const storm = ensemble?.storm;
   const stormText = storm && Date.parse(storm.end) > Date.now()
     ? `${stamp(storm.start)} to ${stamp(storm.end)} · ${range(storm.snow_cm)}`
@@ -272,7 +273,7 @@ function showWeekend(data) {
   document.querySelector("#weekend-dates").textContent = dates.map(formatDay).join(" + ");
   const rows = Object.entries(resorts).map(([key, resort]) => {
     const source = data.resorts[key]?.ensemble;
-    const eligible = !expired(source, "fetched_at", 36) && source.weekend?.dates.join() === dates.join();
+    const eligible = !expired(source, "fetched_at", hourlyFreshness) && source.weekend?.dates.join() === dates.join();
     return { key, name: resort.name, stats: eligible ? source.weekend : null };
   });
   const complete = leaders.length && rows.every(row => row.stats);
@@ -325,34 +326,54 @@ document.querySelector("#forecast-details").addEventListener("click", event => {
   link?.focus();
 });
 
-function render(data, failed = false) {
+function showSourceStatus(batch, data, failed) {
+  const pulse = document.querySelector(".source-status .pulse");
+  const label = document.querySelector("#freshness");
+  const panel = document.querySelector("#source-status-panel");
+  pulse.hidden = false;
+  if (!batch) {
+    const current = Object.values(data.resorts).filter(r => !expired(r.ensemble, "fetched_at", hourlyFreshness)).length;
+    const attempt = data.attempted_at ? ` · ${stamp(data.attempted_at)}` : "";
+    label.textContent = current === 3
+      ? `Forecast current${attempt}`
+      : `${failed ? "Forecast unavailable" : current ? "Partial forecast coverage" : "No current forecast"}${attempt}`;
+    pulse.classList.toggle("stale", current < 3);
+    panel.innerHTML = "<h2>Source coverage</h2><p>Coverage details are unavailable for this update.</p>";
+    return;
+  }
+  const rows = batch.health.map(({ name, current, total }) => `<div><dt>${escapeHTML(name)}</dt>
+    <dd class="${current < total ? "source-limited" : ""}">${current} of ${total} current</dd></div>`).join("");
+  const releases = batch.model_releases.map(({ name, run_at }) => `<div><dt>${escapeHTML(name)}</dt>
+    <dd>${run_at ? `<time datetime="${escapeHTML(run_at)}">${stamp(run_at)}</time>` : "Time unavailable"}</dd></div>`).join("");
+  panel.innerHTML = `<h2>Source coverage at last check</h2><dl>${rows}</dl>
+    <p>Each source keeps its own report time.</p>
+    <details><summary>Latest model cycles</summary><dl>${releases}</dl>
+    <p>Open-Meteo reports these cycle times. A forecast may pick up a new cycle on a later check.</p></details>`;
+  const stale = expired(batch, "checked_at", hourlyFreshness);
+  const limited = batch.health.some(({ current, total }) => current < total);
+  const message = stale ? "Last source check" : limited ? "Some sources limited" : "Sources checked";
+  label.textContent = `${message} · ${stamp(batch.checked_at)}`;
+  pulse.classList.toggle("stale", stale || limited);
+}
+
+function render(data, failed, batch) {
   spotlightData = data;
   const cards = Object.keys(resorts).map(key => mountainCards(key, data.resorts[key] || {}));
   document.querySelector("#resort-grid").innerHTML = cards.map(card => card.summary).join("");
   document.querySelector("#forecast-details").innerHTML = cards.map(card => card.detail).join("");
-  const current = Object.values(data.resorts).filter(r => !expired(r.ensemble, "fetched_at", 36)).length;
-  const pulse = document.querySelector(".pulse");
-  pulse.hidden = false;
-  pulse.classList.toggle("stale", current < 3);
-  const attempt = data.attempted_at ? ` · ${stamp(data.attempted_at)}` : "";
-  document.querySelector("#freshness").textContent = current === 3
-    ? `Forecast current${attempt}`
-    : `${failed ? "Forecast file unavailable" : current ? "Partial ensemble coverage" : "No current ensemble coverage"}${attempt}`;
+  showSourceStatus(batch, data, failed);
   showWeekend(data);
   openForecast(location.hash.slice(1), true);
   showSpotlight();
 }
 
 async function boot() {
+  const batch = await loadDashboard();
+  let data;
   try {
-    const response = await fetch("data/forecast.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("Forecast fetch failed");
-    const data = await response.json();
-    if (data.schema !== 2) throw new Error("Unsupported forecast schema");
-    render(data);
-  } catch {
-    render({ resorts: {}, weekend_leaders: [] }, true);
-  }
+    data = await loadSource("forecast.json", 2);
+  } catch { /* Forecasts can be unavailable while observations still load. */ }
+  render(data || { resorts: {}, weekend_leaders: [] }, !data, batch);
   showDepth();
 }
 boot();
@@ -401,7 +422,7 @@ function showStormWatch() {
   const rating = document.querySelector("#storm-watch-rating");
   const status = document.querySelector("#storm-watch-status");
   const detail = document.querySelector("#storm-watch-detail");
-  const region = expired(stormWatchData, "checked_at", 2.5) ? null : stormWatchData.resorts?.[featuredResort];
+  const region = expired(stormWatchData, "checked_at", hourlyFreshness) ? null : stormWatchData.resorts?.[featuredResort];
   const outlook = region?.outlook;
   const [color, symbol, label] = stormGrades[outlook?.grade] || stormGrades.unavailable;
   rating.className = `day-badge day-${color}`;
@@ -436,9 +457,7 @@ function showStormWatch() {
 
 async function loadStormWatch() {
   try {
-    const response = await fetch("data/storm-watch.json", { cache: "no-cache" });
-    const data = response.ok ? await response.json() : null;
-    stormWatchData = data?.schema === 1 ? data : null;
+    stormWatchData = await loadSource("storm-watch.json", 1);
   } catch {
     stormWatchData = null;
   }
@@ -496,10 +515,8 @@ function depthCard(report) {
 async function showDepth() {
   let reports = {};
   try {
-    const response = await fetch("data/snow-depth.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("Snow depth fetch failed");
-    const data = await response.json();
-    if (data.schema === 1) reports = data.resorts || {};
+    const data = await loadSource("snow-depth.json", 1);
+    reports = data.resorts || {};
   } catch { /* Weather forecasts remain usable if the depth snapshot is unavailable. */ }
   for (const card of document.querySelectorAll("[data-depth]")) card.innerHTML = depthCard(reports[card.dataset.depth]);
 }
@@ -511,7 +528,7 @@ const terrainGrades = [
 
 function terrainCard(report) {
   const { lifts, runs, closed } = report || {};
-  const stale = report && (expired(report, "checked_at", 2.5) || expired(report, "reported_at", 24));
+  const stale = report && (expired(report, "checked_at", hourlyFreshness) || expired(report, "reported_at", 24));
   const unavailable = !lifts && !runs;
   const liftStatus = lifts ? `<strong>${lifts.open.length}</strong> ${lifts.open.length === 1 ? "lift" : "lifts"} open`
     : runs ? "Lift status not reported" : "Status not reported";
@@ -540,17 +557,15 @@ async function showTerrain() {
   const cards = [...document.querySelectorAll("[data-terrain]")];
   let reports = {};
   try {
-    const response = await fetch("data/terrain.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("Terrain fetch failed");
-    const data = await response.json();
-    if (data.schema === 1) reports = data.resorts || {};
+    const data = await loadSource("terrain.json", 1);
+    reports = data.resorts || {};
   } catch { /* Keep the official reports available when the snapshot cannot load. */ }
   for (const card of cards) card.innerHTML = terrainCard(reports[card.dataset.terrain]);
 }
 showTerrain();
 
 function roadStale(report, ageLimit = Infinity) {
-  return !report || report.retained || !(age(report.checked_at) <= 2.5)
+  return !report || report.retained || !(age(report.checked_at) <= hourlyFreshness)
     || Boolean(report.reported_at && !(age(report.reported_at) <= ageLimit));
 }
 
@@ -599,10 +614,7 @@ function whistlerRoadCard(report) {
 async function showRoads() {
   const status = document.querySelector("#road-freshness");
   try {
-    const response = await fetch("data/roads.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("Road snapshot fetch failed");
-    const data = await response.json();
-    if (data.schema !== 1) throw new Error("Unsupported road snapshot schema");
+    const data = await loadSource("roads.json", 1);
     const cards = {};
     for (const key of ["crystal", "stevens", "chinook"]) cards[key] = passCard(data.passes[key]);
     cards.whistler = whistlerRoadCard(data.whistler);
@@ -610,7 +622,7 @@ async function showRoads() {
       document.querySelector(`[data-road="${key}"]`).innerHTML = html;
     }
     status.textContent = data.attempted_at
-      ? `Snapshot attempted ${stamp(data.attempted_at)}. Each report shows its own check time.`
+      ? `Sources checked ${stamp(data.attempted_at)}. Each report shows its own check time.`
       : "No road snapshot has been published yet.";
   } catch {
     status.textContent = "Driving snapshot unavailable. Official road links are still available.";

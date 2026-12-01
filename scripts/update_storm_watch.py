@@ -237,15 +237,14 @@ def fetch_buoy(station, now):
 def build(now):
     coast_points = {key: (lat, lon, "nan") for key, (_, lat, lon) in STATIONS.items()}
     moisture_points = {key: coast_points[key] for key in ("46041", "46206")}
+    live_points = {**RESORTS, **moisture_points}
     run = (now - 24 * HOUR) // (6 * HOUR) * (6 * HOUR)
-    with ThreadPoolExecutor(max_workers=7) as executor:
+    with ThreadPoolExecutor(max_workers=6) as executor:
         observations = {station: executor.submit(fetch_buoy, station, now) for station in STATIONS}
         archived = executor.submit(forecast_points, coast_points, OFFSHORE, run=run)
-        forecast = executor.submit(forecast_points, RESORTS, MOUNTAIN)
-        moisture = executor.submit(forecast_points, moisture_points, MOISTURE)
+        forecast = executor.submit(forecast_points, live_points, (*MOUNTAIN, *MOISTURE))
         prior = result(archived, "Earlier GFS buoy forecast")
-        local = result(forecast, "Resort GFS forecast")
-        water = result(moisture, "GFS moisture forecast")
+        latest = result(forecast, "Resort and coastal GFS forecast")
         buoys = {}
         for key, task in observations.items():
             rows = result(task, f"Buoy {key}")
@@ -260,8 +259,9 @@ def build(now):
                           "timing": timing_match(rows, prior.get(key), run, now) if fresh else None}
     reports, candidates = {}, []
     for key, stations in REGIONS.items():
-        rows = local.get(key, {})
-        reports[key], shift = summarize_region(stations, buoys, rows, water.get(stations[0], {}), now, RESORTS[key][2])
+        rows = {hour: values[:len(MOUNTAIN)] for hour, values in latest.get(key, {}).items()}
+        water = {hour: values[len(MOUNTAIN):] for hour, values in latest.get(stations[0], {}).items()}
+        reports[key], shift = summarize_region(stations, buoys, rows, water, now, RESORTS[key][2])
         candidate = outcome_candidate(key, rows, shift, now)
         if candidate:
             candidates.append(candidate)
@@ -299,9 +299,7 @@ def write_snapshot(filename, data):
     temporary.replace(output)
 
 
-def main():
-    now = int(datetime.now(timezone.utc).timestamp())
-    watch, candidates = build(now)
+def load_verification():
     prior = read_snapshot(VERIFICATION)
     if not prior.get("forecast_cases") and not prior.get("source_reports"):
         try:
@@ -310,11 +308,20 @@ def main():
                 prior = published
         except ERRORS:
             pass
-    snow = read_snapshot("snow-depth.json")
+    return prior
+
+
+def verification(now, prior, candidates, snow):
     reports = [{"resort": key, **report["new_snow_report"], "station": report["station"]["name"]}
                for key, report in snow.get("resorts", {}).items() if report.get("new_snow_report")]
+    return merge_verification(prior, candidates, reports, now)
+
+
+def main():
+    now = int(datetime.now(timezone.utc).timestamp())
+    watch, candidates = build(now)
     write_snapshot("storm-watch.json", watch)
-    write_snapshot(VERIFICATION, merge_verification(prior, candidates, reports, now))
+    write_snapshot(VERIFICATION, verification(now, load_verification(), candidates, read_snapshot("snow-depth.json")))
     print(f"Storm watch checked {len(STATIONS)} buoys and archived {len(candidates)} forecast cases.")
 
 

@@ -1,6 +1,6 @@
 # The Daily Gnar
 
-Daily ski-weather guidance and hourly snow depth, terrain, and road snapshots for Crystal Mountain, Stevens Pass, and Whistler Blackcomb. The site uses static HTML, CSS and JavaScript. GitHub Actions checks observations and operations reports at 17 minutes past each hour and refreshes ski weather at 13:17 UTC. Public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint are used.
+Ski-weather guidance, snow depth, terrain, and driving reports for Crystal Mountain, Stevens Pass, and Whistler Blackcomb. GitHub Actions is scheduled to check every live source at 17 minutes past each hour and publish one shared dashboard snapshot. This uses public GitHub Pages, standard runners for this public repository, and the non-commercial Open-Meteo endpoint.
 
 ## Publish
 
@@ -8,7 +8,9 @@ Daily ski-weather guidance and hourly snow depth, terrain, and road snapshots fo
 2. Open [Refresh and publish ski forecast](https://github.com/imthil/pnw-ski-intelligence/actions/workflows/pages.yml), select **Run workflow**, choose **main**, and confirm. Once the job succeeds, open [the dashboard](https://imthil.github.io/pnw-ski-intelligence/).
 3. Optional. In [Actions secrets](https://github.com/imthil/pnw-ski-intelligence/settings/secrets/actions), select **New repository secret**, name it `GEMINI_API_KEY`, and paste a Gemini API key from a Google AI Studio project on the free tier with billing disabled. The key is used only during the workflow, in an HTTP header. Leave the secret unset for deterministic output.
 
-The refresh and deployment run together. The workflow does not need permission to write repository contents. GitHub can delay scheduled runs and [can disable schedules in inactive public repositories](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+The refresh and deployment run together. Open the check time in the header to see coverage for each source and the latest model cycles reported by Open-Meteo. Each source can have a different observation, report, or model release time. A new dashboard check may use the same forecast run if the provider has yet to publish the next one. Cycle metadata describes provider availability. The forecast endpoints do not identify the exact cycle behind each point response. [Open-Meteo model updates](https://open-meteo.com/en/docs/model-updates).
+
+GitHub can [delay or disable scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The header and hourly forecast features flag checks older than 2½ hours. Observations and official reports also have source-specific freshness limits described below.
 
 ## Forecast interpretation
 
@@ -19,7 +21,7 @@ The header offers Metric and Imperial display units, remembered in the current b
 - Daily and seven-day snow ranges are the 10th to 90th percentiles of complete member totals. The seven-day total uses seven complete local calendar days starting tomorrow. The storm indicator finds the 12-hour window with greatest median snowfall within those dates, requiring a median of at least 5 cm. Temperature, peak wind and freezing level in the table are medians of each eligible member's daytime high, peak sustained wind and median freezing elevation respectively.
 - Weekend odds count the same members across both local days and ask whether either day qualifies. The next complete Saturday and Sunday are compared by favorable share and then powder share. A resort must have current data for both days, and all three resorts must be comparable before a leader appears.
 - NWS grid forecasts and Environment and Climate Change Canada's Whistler village bulletin appear separately from ensemble metrics and have their own issue times. Open-Meteo's retrieval time is shown because this endpoint does not expose a model initialization timestamp. Retained data are labeled stale without changing their source timestamp. An empty first snapshot shows unavailable. Stale ensemble guidance is excluded from ranking.
-- Gemini optionally rewrites the short weather comparison. Calculations and resort ranking are always deterministic. With no key, an API error or a rejected response, the workflow uses its built-in summary.
+- Gemini can rewrite the short weather comparison during the 13 UTC refresh. Calculations and resort ranking are always deterministic. Other refreshes and refreshes without a usable Gemini response use the built-in summary.
 
 Sources: [Open-Meteo Ensemble API](https://open-meteo.com/en/docs/ensemble-api), [NWS API](https://www.weather.gov/documentation/services-web-api), [ECCC Whistler bulletin](https://weather.gc.ca/data/forecast/fpcn11.cwvr.html). The dashboard links directly to official resort and highway reports.
 
@@ -27,7 +29,7 @@ Each resort's daily forecast links to [Windy.com's model comparison](https://com
 
 ## Snow maps
 
-Open **Snow map** inside a resort's daily forecast for modeled **New snow** (a 24-hour accumulation) and **Snow depth** (snow on the ground at the beginning of that window). The map refreshes with the daily workflow. Its time window and any retained status are shown in the panel. The layer buttons switch the map and scale, and selecting a square reveals its estimate.
+Open **Snow map** inside a resort's daily forecast for modeled **New snow** (a 24-hour accumulation) and **Snow depth** (snow on the ground at the beginning of that window). The map refreshes with the hourly workflow. Its time window and any retained status are shown in the panel. The layer buttons switch the map and scale, and selecting a square reveals its estimate.
 
 The workflow queries 49 public [Open-Meteo forecast](https://open-meteo.com/en/docs) sample points per resort. Washington uses NOAA RRFS CONUS at roughly 3 km spacing and Whistler uses ECCC HRDPS at roughly 2.5 km. If the regional model is unavailable, the workflow tries NOAA GFS at its coarser 13 km spacing, with the model and spacing shown on the map. The squares summarize nearest model points without elevation downscaling. They represent regional forecast estimates, not measurements of a trail or snow stake. Snowfall hours are added in centimeters, and instantaneous snow depth is converted from meters to centimeters. Open-Meteo data are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The geographic map uses [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
@@ -73,4 +75,4 @@ node --check assets/app.js
 python3 -m http.server 8000
 ```
 
-To replace the local empty snapshots with live data, run `python3 scripts/update_forecast.py`, `python3 -m scripts.update_snow_depth`, `python3 -m scripts.update_terrain`, and `python3 -m scripts.update_roads` with network access.
+To replace the local empty snapshots with live data, run `python3 -m scripts.refresh_dashboard` with network access.

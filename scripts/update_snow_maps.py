@@ -1,4 +1,4 @@
-"""Publish one daily, key-free gridded snow snapshot per resort."""
+"""Publish a key-free gridded snow snapshot per resort."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json

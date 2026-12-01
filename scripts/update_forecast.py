@@ -288,7 +288,7 @@ def retained_or_new(task, previous, label):
         return {**previous, "retained": True} if previous else None
 
 
-def build(now, previous):
+def build(now, previous, *, use_gemini=True):
     days = [day.isoformat() for day in weekend_days(now.astimezone(PACIFIC).date() + timedelta(days=1))]
     resorts = {}
 
@@ -319,7 +319,7 @@ def build(now, previous):
         fallback = f"{', '.join(names[key] for key in leaders)} share the top weekend weather outlook."
     else:
         fallback = "A weekend comparison requires usable Saturday and Sunday guidance for all three resorts."
-    result["note"] = gemini_note(result, fallback)
+    result["note"] = gemini_note(result, fallback) if use_gemini else {"kind": "deterministic", "text": fallback}
     return result
 
 

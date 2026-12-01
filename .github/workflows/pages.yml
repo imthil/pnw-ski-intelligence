@@ -3,8 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 13 * * *"
-    - cron: "17 0-12,14-23 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,48 +25,25 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
-      - run: node --test tests/test_units.mjs
+      - run: node --test tests/test_*.mjs
       - uses: actions/cache/restore@v4
         with:
           path: .forecast-cache
           key: ski-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ski-snapshot-v2-
-      - name: Refresh weather, offshore, terrain and road reports and prepare static files
+      - name: Refresh all sources and prepare the hourly dashboard
         run: |
-          if [ -f .forecast-cache/forecast.json ]; then
-            cp .forecast-cache/forecast.json data/forecast.json
-          fi
-          if [ "$REFRESH_SKI" = "true" ] || [ ! -s .forecast-cache/forecast.json ]; then
-            python scripts/update_forecast.py
-          fi
-          if [ -f .forecast-cache/snow-maps.json ]; then
-            cp .forecast-cache/snow-maps.json data/snow-maps.json
-          fi
-          if [ "$REFRESH_SKI" = "true" ] || [ ! -s .forecast-cache/snow-maps.json ]; then
-            python -m scripts.update_snow_maps
-          fi
-          if [ -f .forecast-cache/roads.json ]; then
-            cp .forecast-cache/roads.json data/roads.json
-          fi
-          python -m scripts.update_roads
-          if [ -f .forecast-cache/terrain.json ]; then
-            cp .forecast-cache/terrain.json data/terrain.json
-          fi
-          python -m scripts.update_terrain
-          if [ -f .forecast-cache/snow-depth.json ]; then
-            cp .forecast-cache/snow-depth.json data/snow-depth.json
-          fi
-          python -m scripts.update_snow_depth
-          if [ -f .forecast-cache/storm-watch-verification.json ]; then
-            cp .forecast-cache/storm-watch-verification.json data/storm-watch-verification.json
-          fi
-          python -m scripts.update_storm_watch
+          for file in forecast snow-maps roads terrain snow-depth storm-watch-verification; do
+            if [ -f ".forecast-cache/$file.json" ]; then
+              cp ".forecast-cache/$file.json" "data/$file.json"
+            fi
+          done
+          python -m scripts.refresh_dashboard
           mkdir -p .forecast-cache _site/data
           cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json data/snow-depth.json data/storm-watch-verification.json .forecast-cache/
-          cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json data/snow-depth.json data/storm-watch.json data/storm-watch-verification.json _site/data/
+          cp data/*.json _site/data/
           cp -r index.html assets _site/
         env:
-          REFRESH_SKI: ${{ github.event_name != 'schedule' || github.event.schedule == '17 13 * * *' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - uses: actions/cache/save@v4
         continue-on-error: true
