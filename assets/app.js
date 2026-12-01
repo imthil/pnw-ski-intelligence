@@ -7,7 +7,6 @@ const resorts = {
   stevens: { name: "Stevens Pass", region: "Washington", elevation: 1500, agency: "NWS point forecast", point: ["47.7448", "-121.0890"] },
   whistler: { name: "Whistler Blackcomb", region: "British Columbia", elevation: 1850, agency: "Environment Canada · village", point: ["50.0714", "-122.9572"] },
 };
-const tripDates = ["2027-03-05", "2027-03-06", "2027-03-07"];
 const tz = "America/Los_Angeles";
 const pacificStamp = new Intl.DateTimeFormat("en-US", {
   timeZone: tz, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
@@ -294,24 +293,6 @@ function showWeekend(data) {
     </details>`;
 }
 
-function showTrip(data) {
-  const output = document.querySelector("#trip-forecast");
-  if (today() > tripDates.at(-1)) {
-    output.textContent = "These trip dates have passed.";
-    return;
-  }
-  const ensemble = data.resorts.whistler?.ensemble;
-  const days = ensemble?.trip_days.filter(day => day.date >= today()) || [];
-  if (days.length) {
-    const stale = expired(ensemble, "fetched_at", 36);
-    output.innerHTML = `<p>${stale ? "Stale snapshot · " : ""}GEFS retrieved ${stamp(ensemble.fetched_at)}.
-      March 5–7 dates appear individually as they enter range.</p>
-      ${dailyOverview(days, "the Whistler trip", stale) + weatherDetails(days, "the Whistler trip")}`;
-  } else if (today() >= "2027-02-26") {
-    output.textContent = "A Whistler ensemble forecast for the trip dates is currently unavailable. Check the official village and alpine forecasts below.";
-  }
-}
-
 function openForecast(target, scroll = false) {
   const panels = document.querySelector("#forecast-details");
   const panel = /^forecast-(crystal|stevens|whistler)$/.test(target) ? document.getElementById(target) : null;
@@ -358,7 +339,6 @@ function render(data, failed = false) {
     ? `Forecast current${attempt}`
     : `${failed ? "Forecast file unavailable" : current ? "Partial ensemble coverage" : "No current ensemble coverage"}${attempt}`;
   showWeekend(data);
-  showTrip(data);
   openForecast(location.hash.slice(1), true);
   showSpotlight();
 }
@@ -378,6 +358,11 @@ async function boot() {
 boot();
 
 const compass = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const stormHours = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", hour: "numeric" });
+const stormGrades = {
+  good: ["good", "✓", "Good for fresh snow"], mixed: ["mixed", "–", "Mixed for fresh snow"],
+  poor: ["low", "!", "Poor for fresh snow"], unavailable: ["neutral", "?", "Outlook unavailable"],
+};
 
 function buoyTiming(timing) {
   const hours = Math.abs(timing.offset_h);
@@ -398,33 +383,53 @@ function buoyDetail(buoy) {
     ? `<p>${[pressure + delta, wind].filter(Boolean).join(" · ")}</p>${timing}` : "<p>Recent readings unavailable.</p>"}</div>`;
 }
 
+function stormReason(reason, cm) {
+  const amount = measure("snow", cm, { precise: true });
+  switch (reason) {
+    case "cold_snow": return `About ${amount} of fresh snow is forecast. It should stay cold enough for snow at this elevation.`;
+    case "near_freezing": return `About ${amount} of snow is forecast. Warmer periods could limit how much sticks at this elevation.`;
+    case "missing_freezing": return `About ${amount} of snow is forecast. The freezing level is unavailable.`;
+    case "modest_snow": return `Expect a modest amount of fresh snow, about ${amount}.`;
+    case "little_snow": return "The storm is forecast to bring little fresh snow at this elevation.";
+    case "quiet": return "No substantial storm window is forecast in the next two days.";
+    default: return "A current fresh-snow outlook is unavailable.";
+  }
+}
+
 function showStormWatch() {
   if (stormWatchData === undefined) return;
+  const rating = document.querySelector("#storm-watch-rating");
   const status = document.querySelector("#storm-watch-status");
   const detail = document.querySelector("#storm-watch-detail");
-  const region = stormWatchData?.resorts?.[featuredResort];
-  if (!region || expired(stormWatchData, "checked_at", 2.5)) {
-    status.textContent = "Hourly snapshot unavailable";
+  const region = expired(stormWatchData, "checked_at", 2.5) ? null : stormWatchData.resorts?.[featuredResort];
+  const outlook = region?.outlook;
+  const [color, symbol, label] = stormGrades[outlook?.grade] || stormGrades.unavailable;
+  rating.className = `day-badge day-${color}`;
+  rating.innerHTML = `<span aria-hidden="true">${symbol}</span> ${label}`;
+  if (!region) {
+    status.innerHTML = `<p>${stormReason("unavailable")}</p>`;
     detail.innerHTML = '<p>Check the public Pacific buoy network for current offshore conditions.</p><a href="https://www.ndbc.noaa.gov/">NOAA buoy network</a>';
     return;
   }
   const liveBuoys = region.buoys.filter(buoy => buoy.fresh && !expired(buoy, "at", 3));
   const timing = liveBuoys.find(buoy => buoy.id === region.timing_station);
-  status.textContent = !liveBuoys.length ? "Recent buoy readings unavailable"
-    : region.mixed ? "Mixed offshore timing signals"
-    : timing ? `${buoyTiming(timing.timing)} at ${timing.name}`
-    : !stormWatchData.comparison_run_at ? "Earlier forecast unavailable"
-    : "No clear offshore timing signal";
+  const offshore = !liveBuoys.length || !stormWatchData.comparison_run_at ? "Offshore timing unavailable."
+    : region.mixed && liveBuoys.length > 1 ? "Buoys disagree on storm timing."
+    : timing ? `${buoyTiming(timing.timing)} at ${escapeHTML(timing.name)}.`
+    : "Buoys show no clear shift in storm timing.";
   const { mountain, moisture_kg_ms: moisture } = region;
   const freezing = mountain.freezing_m;
-  const mountainText = mountain.state === "wet" ? `${stamp(mountain.start_at)} to ${stamp(mountain.end_at)}`
-    : mountain.state === "quiet" ? "No notable 12-hour window in the next 48 hours" : "Hourly forecast unavailable";
+  const period = mountain.state === "wet"
+    ? stormHours.formatRange(new Date(mountain.start_at), new Date(mountain.end_at)) : null;
+  status.innerHTML = `<p>${stormReason(outlook?.reason, mountain.snow_cm)}</p>
+    <p class="storm-watch-brief">${period ? `<strong>Storm window</strong> ${period} · ` : ""}${offshore}</p>`;
   const moistureText = moisture > 0 ? `Peak onshore moisture flow ${moisture} kg/(m·s)`
     : "Coastal moisture flow offshore or near zero";
-  detail.innerHTML = `<div class="storm-watch-reading"><div><h3>Mountain precipitation</h3><p>${mountainText}</p>
+  detail.innerHTML = `<div class="storm-watch-reading"><div><h4>Forecast details</h4>
     ${freezing ? `<p>Freezing level ${measure("altitude", freezing[0], { max: freezing[1] })} · Forecast elevation ${measure("altitude", resorts[featuredResort].elevation)}</p>` : ""}
     ${Number.isFinite(moisture) ? `<p>${moistureText}</p>` : ""}
-  </div><div><h3>Offshore observations</h3><div class="storm-watch-buoys">${region.buoys.map(buoyDetail).join("")}</div></div></div>
+    <p>The rating combines forecast snowfall and freezing level during the storm window.</p>
+  </div><div><h4>Offshore observations</h4><div class="storm-watch-buoys">${region.buoys.map(buoyDetail).join("")}</div></div></div>
   <p class="storm-watch-meta">Checked ${stamp(stormWatchData.checked_at)}${stormWatchData.comparison_run_at ? ` · Buoys compared with the ${stamp(stormWatchData.comparison_run_at)} GFS run` : ""}.</p>
   <p class="storm-watch-meta">Timing refers to pressure passages at the buoys. Mountain windows and lower-atmosphere moisture come from GFS. <a href="data/storm-watch-verification.json">Verification archive</a></p>`;
 }

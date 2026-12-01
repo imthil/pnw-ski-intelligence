@@ -160,11 +160,30 @@ def mountain_window(rows, now):
     end = start + 11 * HOUR
     # Include freezing levels for the hours actually forecast to be wet.
     levels = [row[2] for row in best if row[0] >= .2 and bounded(row[2], 0, 9000)]
+    snow = round(sum(row[1] for row in best), 1) if all(bounded(row[1], 0, 250) for row in best) else None
     return {"state": "wet", "start_at": stamp(start - HOUR), "end_at": stamp(end),
-            "freezing_m": [round(min(levels)), round(max(levels))] if levels else None}
+            "freezing_m": [round(min(levels)), round(max(levels))] if levels else None, "snow_cm": snow}
 
 
-def summarize_region(station_ids, buoys, mountains, moisture, now):
+def snow_outlook(mountain, elevation):
+    if mountain["state"] == "quiet":
+        return {"grade": "poor", "reason": "quiet"}
+    snow = mountain.get("snow_cm")
+    if snow is None:
+        return {"grade": "unavailable", "reason": "unavailable"}
+    if snow < 2:
+        return {"grade": "poor", "reason": "little_snow"}
+    freezing = mountain.get("freezing_m")
+    if not freezing:
+        return {"grade": "mixed", "reason": "missing_freezing"}
+    if freezing[1] >= elevation - 150:
+        return {"grade": "mixed", "reason": "near_freezing"}
+    if snow >= 5:
+        return {"grade": "good", "reason": "cold_snow"}
+    return {"grade": "mixed", "reason": "modest_snow"}
+
+
+def summarize_region(station_ids, buoys, mountains, moisture, now, elevation):
     stations = [buoys[station] for station in station_ids]
     wet = mountain_window(mountains, now)
     signals = [station for station in stations if station["timing"]]
@@ -176,7 +195,8 @@ def summarize_region(station_ids, buoys, mountains, moisture, now):
     values = [moisture_transport(row) for hour, row in moisture.items() if now <= hour <= now + 48 * HOUR]
     present = [value for value in values if value is not None]
     transport = round(max(present)) if present else None
-    return {"mountain": wet, "buoys": stations, "mixed": mixed, "moisture_kg_ms": transport,
+    return {"mountain": wet, "outlook": snow_outlook(wet, elevation),
+            "buoys": stations, "mixed": mixed, "moisture_kg_ms": transport,
             "timing_station": signals[0]["id"] if signals and not mixed else None}, shift
 
 
@@ -241,7 +261,7 @@ def build(now):
     reports, candidates = {}, []
     for key, stations in REGIONS.items():
         rows = local.get(key, {})
-        reports[key], shift = summarize_region(stations, buoys, rows, water.get(stations[0], {}), now)
+        reports[key], shift = summarize_region(stations, buoys, rows, water.get(stations[0], {}), now, RESORTS[key][2])
         candidate = outcome_candidate(key, rows, shift, now)
         if candidate:
             candidates.append(candidate)

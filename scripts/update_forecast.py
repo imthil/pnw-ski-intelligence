@@ -20,7 +20,6 @@ MODEL = "ncep_gefs_seamless"
 VARIABLES = ("snowfall", "temperature_2m", "wind_speed_10m", "freezing_level_height")
 PACIFIC = ZoneInfo("America/Los_Angeles")
 VANCOUVER = ZoneInfo("America/Vancouver")
-TRIP = tuple(date(2027, 3, day) for day in (5, 6, 7))
 MIN_MEMBERS = 20
 HOUR = 3600
 RESORTS = {
@@ -186,7 +185,7 @@ def summarize(ensemble, now, zone=PACIFIC):
     tomorrow = today + timedelta(days=1)
     dates = [tomorrow + timedelta(days=i) for i in range(7)]
     weekend = weekend_days(tomorrow)
-    selected = set(dates) | set(weekend) | {day for day in TRIP if today <= day <= dates[-1]}
+    selected = set(dates) | set(weekend)
     results = {day: ensemble.ski_day(day, zone) for day in selected}
     first = local_hour(tomorrow, zone=zone)
     last = local_hour(dates[-1] + timedelta(days=1), zone=zone)
@@ -201,8 +200,6 @@ def summarize(ensemble, now, zone=PACIFIC):
             "powder": either_day(*(results[day][1] for day in weekend)),
             "favorable": either_day(*(results[day][2] for day in weekend)),
         },
-        "trip_days": [results[day][0] for day in TRIP
-                      if day in results and results[day][0]["powder"]],
     }
 
 

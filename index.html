@@ -6,8 +6,8 @@
   <meta name="description" content="The Daily Gnar brings snow forecasts, ski-weather odds and driving reports for Crystal Mountain, Stevens Pass and Whistler Blackcomb together.">
   <meta name="theme-color" content="#eff4f3">
   <title>The Daily Gnar</title>
-  <link rel="stylesheet" href="assets/style.css?v=gnar-5">
-  <script type="module" src="assets/app.js?v=gnar-5"></script>
+  <link rel="stylesheet" href="assets/style.css?v=gnar-6">
+  <script type="module" src="assets/app.js?v=gnar-6"></script>
 </head>
 <body>
   <a class="skip" href="#spotlight">Skip to forecast</a>
@@ -19,7 +19,7 @@
         <button type="button" data-unit-system="imperial" aria-pressed="false">Imperial</button>
       </div>
       <div class="nav-links">
-        <a href="#outlook">Forecasts</a><a href="#terrain">Lifts &amp; runs</a><a href="#trip">Whistler trip</a><a href="#driving">Driving</a><a href="#method">Legend</a>
+        <a href="#outlook">Forecasts</a><a href="#terrain">Lifts &amp; runs</a><a href="#driving">Driving</a><a href="#method">Legend</a>
       </div>
     </nav>
     <p id="unit-announcement" class="sr-only" aria-live="polite"></p>
@@ -35,10 +35,16 @@
           <button type="button" data-featured-resort="whistler" aria-label="Whistler Blackcomb" aria-pressed="true">Whistler</button>
         </div>
         <div id="spotlight-body" class="spotlight-body"><p>Loading the mountain forecast…</p></div>
-        <details class="storm-watch" id="pacific-storm">
-          <summary><strong>Pacific Storm Watch</strong> <span id="storm-watch-status" aria-live="polite">Checking offshore signals…</span></summary>
-          <div id="storm-watch-detail" class="storm-watch-detail"></div>
-        </details>
+        <section class="storm-watch" id="pacific-storm" aria-labelledby="storm-watch-title">
+          <div class="storm-watch-overview">
+            <div class="storm-watch-heading"><h3 id="storm-watch-title">Pacific Storm Watch</h3><span id="storm-watch-rating"></span></div>
+            <div id="storm-watch-status" aria-live="polite"><p>Checking the snow outlook…</p></div>
+          </div>
+          <details class="storm-watch-sources">
+            <summary>Buoy readings and sources</summary>
+            <div id="storm-watch-detail" class="storm-watch-detail"></div>
+          </details>
+        </section>
       </section>
     </div>
   </header>
@@ -82,12 +88,6 @@
       </div>
       <div id="resort-grid" class="resort-grid"></div>
       <div id="forecast-details" class="forecast-details" hidden></div>
-    </section>
-    <section class="trip" id="trip" aria-labelledby="trip-title">
-      <p class="eyebrow">MARCH 5–7, 2027</p>
-      <h2 id="trip-title">Whistler trip outlook</h2>
-      <div id="trip-forecast"><p>Before the dates enter forecast range, plan for variable winter conditions. Use the village and mountain forecasts separately when comparing freezing levels.</p></div>
-      <a class="button-link" href="#whistler-driving">Sea to Sky driving report</a>
     </section>
     <section id="driving" class="driving" aria-labelledby="driving-title">
       <div class="section-head">

@@ -56,12 +56,12 @@ class ForecastTests(unittest.TestCase):
         self.assertEqual(forecast.either_day(saturday, sunday), {"hits": 14, "members": 29})
         self.assertEqual(forecast.weekend_days(DAY), (date(2027, 3, 6), date(2027, 3, 7)))
 
-    def test_dry_week_has_no_storm_and_trip_enters_range(self):
+    def test_dry_week_has_no_storm(self):
         result = forecast.summarize(forecast.Ensemble(payload(snow=lambda m: 0)), RUN)
         self.assertIsNone(result["storm"])
         self.assertEqual(result["snow_cm"], [0, 0])
         self.assertEqual(len(result["days"]), 7)
-        self.assertEqual([d["date"] for d in result["trip_days"]], [d.isoformat() for d in forecast.TRIP])
+        self.assertEqual(result["days"][0]["date"], DAY.isoformat())
 
     def test_storm_requires_accumulation_and_uses_member_range(self):
         result = forecast.summarize(forecast.Ensemble(payload()), RUN)

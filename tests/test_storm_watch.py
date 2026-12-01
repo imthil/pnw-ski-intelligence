@@ -4,7 +4,8 @@ import unittest
 
 from scripts.evaluate_storm_watch import score, verified_observations
 from scripts.update_storm_watch import (
-    HOUR, merge_verification, moisture_transport, mountain_window, outcome_candidate, parse_buoy, stamp, timing_match,
+    HOUR, merge_verification, moisture_transport, mountain_window, outcome_candidate, parse_buoy, snow_outlook, stamp,
+    timing_match,
 )
 
 
@@ -55,10 +56,21 @@ class PacificStormWatchTests(unittest.TestCase):
         self.assertIsNone(moisture_transport((None, 85, 15, 270) * 3))
 
     def test_mountain_window_uses_precipitation_and_freezing_level(self):
-        rows = {TOP + i * HOUR: (1 if 7 <= i <= 18 else 0, 0, 900 + 10 * i) for i in range(1, 49)}
+        rows = {TOP + i * HOUR: (1 if 7 <= i <= 18 else 0, .5, 900 + 10 * i) for i in range(1, 49)}
         self.assertEqual(mountain_window(rows, ISSUE), {"state": "wet", "start_at": stamp(TOP + 6 * HOUR),
-                                                        "end_at": stamp(TOP + 18 * HOUR), "freezing_m": [970, 1080]})
+                                                        "end_at": stamp(TOP + 18 * HOUR), "freezing_m": [970, 1080],
+                                                        "snow_cm": 6})
         self.assertEqual(mountain_window({}, ISSUE), {"state": "unavailable"})
+
+    def test_fresh_snow_rating_handles_elevation_light_snow_and_missing_data(self):
+        wet = {"state": "wet", "snow_cm": 5, "freezing_m": [1000, 1300]}
+        self.assertEqual(snow_outlook(wet, 1500), {"grade": "good", "reason": "cold_snow"})
+        self.assertEqual(snow_outlook(wet, 1450), {"grade": "mixed", "reason": "near_freezing"})
+        self.assertEqual(snow_outlook({**wet, "snow_cm": 3}, 1500)["reason"], "modest_snow")
+        self.assertEqual(snow_outlook({**wet, "freezing_m": None}, 1500)["reason"], "missing_freezing")
+        self.assertEqual(snow_outlook({**wet, "snow_cm": 1.9}, 1500)["grade"], "poor")
+        self.assertEqual(snow_outlook({**wet, "snow_cm": None}, 1500)["grade"], "unavailable")
+        self.assertEqual(snow_outlook({"state": "quiet"}, 1500), {"grade": "poor", "reason": "quiet"})
 
     def test_shadow_shift_is_separate_from_baseline_and_cached_once_per_issue_bucket(self):
         rows = {TOP + i * HOUR: (0, 1 if i == 37 else 0, 1200) for i in range(-6, 57)}
