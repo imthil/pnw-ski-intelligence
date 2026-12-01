@@ -292,6 +292,22 @@ h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.
 .trend-day[aria-pressed="true"] .trend-label { color: #fff; background: #213c4b; }
 .trend-note { line-height: 1.4; }
 
+.storm-watch { margin-top: 1rem; border: 1px solid #2949583b; border-radius: .9rem; background: #ffffff65; }
+.storm-watch > summary { min-height: 2.75rem; padding: .65rem .85rem; color: #193945; font-size: .875rem; }
+.storm-watch > summary strong { margin-inline-end: .6rem; }
+#storm-watch-status { color: #354f5e; }
+.storm-watch-detail { padding: .7rem .85rem .8rem; border-top: 1px solid #29495833; font-size: .875rem; color: #243f4c; }
+.storm-watch-reading { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1.25rem; }
+.storm-watch-reading h3 { margin-bottom: .33rem; font-size: .95rem; color: var(--ink); }
+.storm-watch-reading p + p { margin-top: .2rem; }
+.storm-watch-buoys { display: grid; gap: .45rem; }
+.storm-watch-buoys a { font-weight: 680; }
+.storm-watch-meta { margin-top: .55rem; color: #3e5663; }
+@media (max-width: 42rem) {
+  .storm-watch-reading { grid-template-columns: 1fr; }
+  #storm-watch-status { display: block; margin-inline-start: 1rem; }
+}
+
 main > section { padding: clamp(2.5rem, 5vw, 4.15rem) var(--gutter); }
 main > .weekend {
   display: grid;

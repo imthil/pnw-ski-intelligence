@@ -35,9 +35,9 @@ def local_day(observed_at):
     return observed_at.astimezone(PACIFIC).date()
 
 
-def parse_nwac(document, station_id):
+def parse_nwac(document, station_id, variable="snow_depth"):
     decoder = json.JSONDecoder()
-    field = f"{station_id}_snow_depth"
+    field = f"{station_id}_{variable}"
     marker = '"metric":'
     for match in NEXT_CHUNK.finditer(document):
         chunk, _ = decoder.raw_decode(document, match.end())
@@ -58,12 +58,12 @@ def parse_nwac(document, station_id):
     raise ValueError("No measured station depths")
 
 
-def parse_whistler_report(document):
+def parse_whistler_report(document, variable="BaseDepth"):
     match = RESORT_REPORT.search(document)
     if not match:
         raise ValueError("Resort snow report missing")
     feed, _ = json.JSONDecoder().raw_decode(document, match.end())
-    value = depth(float(feed["BaseDepth"]["Centimeters"]))
+    value = depth(float(feed[variable]["Centimeters"]))
     if value is None:
         raise ValueError("Resort snow depth missing")
     when = re.fullmatch(r"Updated (.+) (PST|PDT)", feed["LastUpdatedText"].strip())
@@ -95,20 +95,35 @@ def parse_whistler_archive(document, latest_day):
     return readings
 
 
+def fresh_snow_report(document, station, now):
+    try:
+        if station["id"] == "whistler-resort":
+            readings = [parse_whistler_report(document, "TwentyFourHourSnowfall")]
+            field = "Whistler-resort-24-hour-report"
+        else:
+            readings = parse_nwac(document, station["id"], "snow_depth_24h")
+            field = "NWAC-24Sno-board"
+        at, cm = max((at, cm) for at, cm in readings if at <= now and cm <= 250)
+        return {"at": at.isoformat(), "cm": cm, "field": field}
+    except PROVIDER_ERRORS:
+        return None
+
+
 def fetch_station(station, previous, now):
     if station["id"] != "whistler-resort":
         period = "7d" if previous.get("history") else "30d"
         document = request(f"{station['url']}?range=table&period={period}", raw=True)
-        return parse_nwac(document, station["id"]), {}
+        return parse_nwac(document, station["id"]), {}, fresh_snow_report(document, station, now)
 
-    current = parse_whistler_report(request(station["url"], raw=True))
+    document = request(station["url"], raw=True)
+    current = parse_whistler_report(document)
     try:
         archive = request(f"{WHISTLER_ARCHIVE}block-history-grid.php", raw=True)
         history = parse_whistler_archive(archive, local_day(now))
     except PROVIDER_ERRORS as error:
         print(f"Whistler daily depth archive unavailable ({type(error).__name__}).")
         history = {}
-    return [current], history
+    return [current], history, fresh_snow_report(document, station, now)
 
 
 def make_report(station, previous, observed, archive, now):
@@ -143,11 +158,13 @@ def build(now, previous):
         tasks = {key: executor.submit(fetch_station, station, priors[key], now) for key, station in STATIONS.items()}
         for key, task in tasks.items():
             try:
-                observed, archive = task.result()
+                observed, archive, snow_report = task.result()
             except PROVIDER_ERRORS as error:
                 print(f"{key} measured snow depth unavailable ({type(error).__name__}).")
-                observed, archive = [], {}
+                observed, archive, snow_report = [], {}, None
             reports[key] = make_report(STATIONS[key], priors[key], observed, archive, now)
+            if snow_report:
+                reports[key]["new_snow_report"] = snow_report
     return {"schema": 1, "resorts": reports}
 
 

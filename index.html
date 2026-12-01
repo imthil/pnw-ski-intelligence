@@ -6,8 +6,8 @@
   <meta name="description" content="The Daily Gnar brings snow forecasts, ski-weather odds and driving reports for Crystal Mountain, Stevens Pass and Whistler Blackcomb together.">
   <meta name="theme-color" content="#eff4f3">
   <title>The Daily Gnar</title>
-  <link rel="stylesheet" href="assets/style.css?v=gnar-4">
-  <script type="module" src="assets/app.js?v=gnar-4"></script>
+  <link rel="stylesheet" href="assets/style.css?v=gnar-5">
+  <script type="module" src="assets/app.js?v=gnar-5"></script>
 </head>
 <body>
   <a class="skip" href="#spotlight">Skip to forecast</a>
@@ -35,6 +35,10 @@
           <button type="button" data-featured-resort="whistler" aria-label="Whistler Blackcomb" aria-pressed="true">Whistler</button>
         </div>
         <div id="spotlight-body" class="spotlight-body"><p>Loading the mountain forecast…</p></div>
+        <details class="storm-watch" id="pacific-storm">
+          <summary><strong>Pacific Storm Watch</strong> <span id="storm-watch-status" aria-live="polite">Checking offshore signals…</span></summary>
+          <div id="storm-watch-detail" class="storm-watch-detail"></div>
+        </details>
       </section>
     </div>
   </header>

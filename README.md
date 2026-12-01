@@ -40,6 +40,20 @@ The mountain cards show total snow on the ground, the observation time and eleva
 
 Sources are [NWAC Green Valley](https://nwac.us/weather/stations/crystal-mt-green-valley) at 1,899 m, [NWAC Brooks Chair](https://nwac.us/weather/stations/stevens-pass-brooks) at 1,463 m, and the [Whistler Blackcomb resort snow report](https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx) for the Pig Alley plot at 1,650 m. Whistler’s recent daily base-depth history comes from the [Whistler Peak archive of the resort report](https://whistlerpeak.com/snow/history/). The dashboard compares observations from the same source series, and the snow map remains a regional model layer.
 
+## Pacific Storm Watch
+
+The hourly panel uses [NOAA NDBC standard meteorological observations](https://www.ndbc.noaa.gov/faq/measdes.shtml) at Cape Elizabeth and West Washington for Crystal and Stevens, and La Perouse Bank and South Nomad for Whistler. It looks for a pressure low with a preceding three-hour drop of at least 1.8 hPa, a following three-hour rebound of at least 1 hPa, and onshore wind of at least 5 m/s near the low. It compares each passage against the same signal and location in a [fixed earlier Open-Meteo GFS run](https://open-meteo.com/en/docs/single-runs-api). The match requires readings within nine hours and 8 hPa, and it excludes close alternative matches. The panel calls out offsets of at least three hours and marks disagreement between buoys. The panel considers buoy readings current for three hours and the bundled snapshot current for 2½ hours.
+
+The latest hourly GFS supplies the resort's wettest 12-hour window over the next 48 hourly periods, with a minimum of 4 mm liquid equivalent. The freezing-level range covers its forecast wet hours. Coastal moisture is modeled eastward vapor transport in the 925–700 hPa layer, in kg/(m·s), rather than full-column IVT. Buoy timing describes the offshore passages. The panel's resort forecast uses the latest model timing and the site's published ensemble totals and odds continue to use ensemble members.
+
+The separate `data/storm-watch-verification.json` archive holds up to a year of timestamped GFS and experimental timing-shift forecast cases plus raw NWAC 24Sno and Whistler report readings. An experimental shift requires a coastal buoy match, applies only to the research copy, and is capped at six hours. The archive preserves the first complete case per resort, 24-hour window, and six-hour issue bucket. Board resets and resort report timestamps may differ from a forecast window. Keep raw reports separate from verified 24-hour observations. The evaluator matches exact windows and reports mean absolute error, lead time and sample count. Use held-out storm periods before assigning predictive skill.
+
+```sh
+python3 -m scripts.evaluate_storm_watch data/storm-watch-verification.json verified-observations.csv
+```
+
+The CSV columns are `resort,start_at,end_at,new_snow_cm,source`. Timestamps require offsets and must span exactly 24 hours. Resort IDs are `crystal`, `stevens`, and `whistler`.
+
 ## Lifts and runs
 
 The dashboard counts lifts marked open and downhill runs marked open in each resort's four standard difficulties. It lists scheduled lifts separately. The section uses Crystal's [MtnPowder resort feed](https://mtnpowder.com/feed/) and the official terrain boards for [Stevens Pass](https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx) and [Whistler Blackcomb](https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx). Terrain parks and Nordic trails are outside the four-grade totals. An empty reporting board shows dashes. If a source fails, its last snapshot is labeled **Last known**. The same label appears after 2½ hours without a check or when the resort timestamp is over 24 hours old. Each card links to the official report for current operations.

@@ -65,6 +65,7 @@ const spotlightBody = document.querySelector("#spotlight-body");
 const featuredButtons = [...spotlight.querySelectorAll("[data-featured-resort]")];
 let featuredResort = "whistler";
 let spotlightData;
+let stormWatchData;
 
 function upcomingDays(ensemble) {
   const first = today();
@@ -98,6 +99,7 @@ function drawSnowTrend(days, upper) {
 }
 
 function showSpotlight() {
+  showStormWatch();
   if (!spotlightData) return;
   const { name } = resorts[featuredResort];
   const ensemble = spotlightData.resorts[featuredResort]?.ensemble;
@@ -374,6 +376,70 @@ async function boot() {
   showDepth();
 }
 boot();
+
+const compass = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+
+function buoyTiming(timing) {
+  const hours = Math.abs(timing.offset_h);
+  if (hours <= 2) return "Near forecast timing";
+  return `About ${hours}h ${timing.offset_h < 0 ? "earlier" : "later"} than forecast`;
+}
+
+function buoyDetail(buoy) {
+  const link = `https://www.ndbc.noaa.gov/station_realtime.php?station=${encodeURIComponent(buoy.id)}`;
+  const name = `<a href="${link}">${escapeHTML(buoy.name)}</a>`;
+  const measured = buoy.at ? ` · ${stamp(buoy.at)}` : "";
+  const pressure = Number.isFinite(buoy.pressure_hpa) ? `${buoy.pressure_hpa} hPa` : "";
+  const delta = Number.isFinite(buoy.pressure_change_hpa) ? ` (${buoy.pressure_change_hpa > 0 ? "+" : ""}${buoy.pressure_change_hpa} over 3h)` : "";
+  const direction = Number.isFinite(buoy.wind_from_deg) ? `${compass[Math.round(buoy.wind_from_deg / 45) % 8]} ` : "";
+  const wind = Number.isFinite(buoy.wind_kmh) ? `${direction}${measure("wind", buoy.wind_kmh)}` : "";
+  const timing = buoy.timing ? `<p>${buoyTiming(buoy.timing)} · Observed ${stamp(buoy.timing.observed_at)}.</p>` : "";
+  return `<div><p>${name}${measured}</p>${buoy.fresh && !expired(buoy, "at", 3)
+    ? `<p>${[pressure + delta, wind].filter(Boolean).join(" · ")}</p>${timing}` : "<p>Recent readings unavailable.</p>"}</div>`;
+}
+
+function showStormWatch() {
+  if (stormWatchData === undefined) return;
+  const status = document.querySelector("#storm-watch-status");
+  const detail = document.querySelector("#storm-watch-detail");
+  const region = stormWatchData?.resorts?.[featuredResort];
+  if (!region || expired(stormWatchData, "checked_at", 2.5)) {
+    status.textContent = "Hourly snapshot unavailable";
+    detail.innerHTML = '<p>Check the public Pacific buoy network for current offshore conditions.</p><a href="https://www.ndbc.noaa.gov/">NOAA buoy network</a>';
+    return;
+  }
+  const liveBuoys = region.buoys.filter(buoy => buoy.fresh && !expired(buoy, "at", 3));
+  const timing = liveBuoys.find(buoy => buoy.id === region.timing_station);
+  status.textContent = !liveBuoys.length ? "Recent buoy readings unavailable"
+    : region.mixed ? "Mixed offshore timing signals"
+    : timing ? `${buoyTiming(timing.timing)} at ${timing.name}`
+    : !stormWatchData.comparison_run_at ? "Earlier forecast unavailable"
+    : "No clear offshore timing signal";
+  const { mountain, moisture_kg_ms: moisture } = region;
+  const freezing = mountain.freezing_m;
+  const mountainText = mountain.state === "wet" ? `${stamp(mountain.start_at)} to ${stamp(mountain.end_at)}`
+    : mountain.state === "quiet" ? "No notable 12-hour window in the next 48 hours" : "Hourly forecast unavailable";
+  const moistureText = moisture > 0 ? `Peak onshore moisture flow ${moisture} kg/(m·s)`
+    : "Coastal moisture flow offshore or near zero";
+  detail.innerHTML = `<div class="storm-watch-reading"><div><h3>Mountain precipitation</h3><p>${mountainText}</p>
+    ${freezing ? `<p>Freezing level ${measure("altitude", freezing[0], { max: freezing[1] })} · Forecast elevation ${measure("altitude", resorts[featuredResort].elevation)}</p>` : ""}
+    ${Number.isFinite(moisture) ? `<p>${moistureText}</p>` : ""}
+  </div><div><h3>Offshore observations</h3><div class="storm-watch-buoys">${region.buoys.map(buoyDetail).join("")}</div></div></div>
+  <p class="storm-watch-meta">Checked ${stamp(stormWatchData.checked_at)}${stormWatchData.comparison_run_at ? ` · Buoys compared with the ${stamp(stormWatchData.comparison_run_at)} GFS run` : ""}.</p>
+  <p class="storm-watch-meta">Timing refers to pressure passages at the buoys. Mountain windows and lower-atmosphere moisture come from GFS. <a href="data/storm-watch-verification.json">Verification archive</a></p>`;
+}
+
+async function loadStormWatch() {
+  try {
+    const response = await fetch("data/storm-watch.json", { cache: "no-cache" });
+    const data = response.ok ? await response.json() : null;
+    stormWatchData = data?.schema === 1 ? data : null;
+  } catch {
+    stormWatchData = null;
+  }
+  showStormWatch();
+}
+loadStormWatch();
 
 function depthHistory(history) {
   if (history.length < 2) return "";
