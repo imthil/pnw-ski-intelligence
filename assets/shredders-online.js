@@ -1,5 +1,5 @@
 const counterId = "598858405";
-const imageUrl = `https://www.stats4u.net/c/${counterId}-950.png?form=panel&pal=mint&el=4&t=Shredders%20Online`;
+const imageUrl = `https://www.stats4u.net/c/${counterId}-950.png?form=panel&el=4&lang=en`;
 const heartbeatUrl = "https://www.stats4u.net/index.php?action=ping";
 const minute = 60_000;
 

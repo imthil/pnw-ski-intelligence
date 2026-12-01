@@ -112,10 +112,8 @@ nav a {
 .nav-links a { padding: .25rem .66rem; color: #314b51; border-radius: .55rem; font-size: .9rem; }
 .nav-links a:hover { background: #dce9e6; text-decoration: underline; }
 .hero { padding: clamp(1.4rem, 3vw, 2.25rem) var(--gutter) 0; }
-.hero-intro { display: flex; align-items: end; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
-.hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .65rem; min-width: 0; }
-.shredders-online { display: inline-flex; flex: none; overflow: hidden; border: 1px solid #cad8d3; border-radius: .65rem; }
-.shredders-online img { display: block; }
+.hero-intro { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.hero-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .9rem; }
 .eyebrow {
   margin: 0 0 .5rem;
   color: var(--teal-dark);
@@ -133,7 +131,11 @@ h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.
   background: #f9fcf9;
   font-size: .875rem;
 }
-.source-status { position: relative; }
+.shredders-online { display: inline-flex; align-items: center; white-space: nowrap; }
+.shredders-online-count { height: 16px; margin-inline-start: .35rem; overflow: hidden; mix-blend-mode: multiply; }
+/* Keep the live digits from the provider's single-row image. The label and frame are part of the site. */
+.shredders-online-count img { display: block; max-width: none; margin: -5px -13px 0 -66px; }
+.source-status { position: relative; margin-inline-start: auto; }
 .pulse { display: inline-block; width: .5rem; height: .5rem; margin-inline: .2rem .4rem; border-radius: 50%; background: #287c4b; vertical-align: .06em; }
 .pulse.stale { background: #a65b17; }
 .source-status-panel {
@@ -615,7 +617,7 @@ footer a { color: inherit; }
 .error { margin: 1rem var(--gutter); padding: 1rem; color: #653900; background: #fff0d6; }
 
 @media (max-width: 52rem) {
-  .hero-meta { width: 100%; }
+  .source-status { margin-inline-start: 0; }
   .source-status[open] { flex-basis: 100%; }
   .source-status-panel { position: static; width: min(23rem, 100%); margin-top: .45rem; }
   .road-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -624,7 +626,6 @@ footer a { color: inherit; }
   .section-head > p { margin-top: .6rem; }
   .table-hint { display: block; }
   .spotlight-body { grid-template-columns: 1fr; }
-  .hero-intro { align-items: start; }
 }
 
 @media (max-width: 54rem) {
