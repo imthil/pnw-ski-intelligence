@@ -113,7 +113,7 @@ nav a {
 .nav-links a:hover { background: #dce9e6; text-decoration: underline; }
 .hero { padding: clamp(1.4rem, 3vw, 2.25rem) var(--gutter) 0; }
 .hero-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-bottom: 1.1rem; }
-.hero-status { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; max-width: 100%; }
+.hero-status { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .45rem; }
 .eyebrow {
   margin: 0 0 .5rem;
   color: var(--teal-dark);
