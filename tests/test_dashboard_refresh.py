@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
+from io import BytesIO
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 from scripts import refresh_dashboard as refresh
 
@@ -77,3 +79,16 @@ class DashboardRefreshTests(unittest.TestCase):
             self.assertEqual(refresh.model_release("api", "ncep_gfs013", "GFS"), {
                 "name": "GFS", "run_at": "2023-11-14T22:13:20+00:00", "available_at": "2023-11-14T23:13:20+00:00",
             })
+
+    def test_open_meteo_retries_connection_failures_and_respects_rate_limits(self):
+        url = "https://api.open-meteo.com/v1/forecast"
+        with (
+            patch.object(refresh.forecast, "urlopen", side_effect=[URLError(TimeoutError()), BytesIO(b'{"ok":true}')]) as open_url,
+            patch.object(refresh.forecast, "sleep"),
+        ):
+            self.assertEqual(refresh.forecast.request(url), {"ok": True})
+            self.assertEqual(open_url.call_count, 2)
+        with patch.object(refresh.forecast, "urlopen", side_effect=HTTPError(url, 429, "Rate limited", {}, None)) as open_url:
+            with self.assertRaises(HTTPError):
+                refresh.forecast.request(url)
+            self.assertEqual(open_url.call_count, 1)

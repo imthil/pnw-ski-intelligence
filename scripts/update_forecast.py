@@ -9,6 +9,9 @@ import os
 from pathlib import Path
 import re
 from statistics import median
+from threading import BoundedSemaphore
+from time import sleep
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -29,12 +32,31 @@ RESORTS = {
 }
 CANADA_URL = "https://weather.gc.ca/data/forecast/fpcn11.cwvr.html"
 USER_AGENT = "PNW-Ski-Intelligence/1.0 (https://github.com/imthil/pnw-ski-intelligence)"
+WEATHER_API = "https://api.open-meteo.com/"
+WEATHER_CONNECTIONS = BoundedSemaphore(3)
 
 
 def request(url, *, headers=None, body=None, raw=False):
     req = Request(url, data=body, headers={"User-Agent": USER_AGENT, **(headers or {})})
-    with urlopen(req, timeout=18) as response:
-        return response.read().decode("utf-8") if raw else json.load(response)
+
+    def read():
+        with urlopen(req, timeout=18) as response:
+            return response.read().decode("utf-8") if raw else json.load(response)
+
+    if not url.startswith(WEATHER_API):
+        return read()
+    # Maps, storm guidance, and model metadata share this host during a refresh.
+    with WEATHER_CONNECTIONS:
+        try:
+            return read()
+        except HTTPError as error:
+            if error.code not in (502, 503, 504):
+                raise
+        except (URLError, TimeoutError, ConnectionError):
+            pass
+    sleep(1)
+    with WEATHER_CONNECTIONS:
+        return read()
 
 
 def percentile(values, fraction):
