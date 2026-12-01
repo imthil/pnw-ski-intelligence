@@ -112,15 +112,15 @@ nav a {
 .nav-links a { padding: .25rem .66rem; color: #314b51; border-radius: .55rem; font-size: .9rem; }
 .nav-links a:hover { background: #dce9e6; text-decoration: underline; }
 .hero { padding-top: clamp(1.4rem, 3vw, 2.25rem); }
-.hero-heading, .hero > .spotlight { margin-inline: var(--gutter); }
+.hero-heading, .hero-status, .hero > .spotlight { margin-inline: var(--gutter); }
 .hero-status {
   position: relative;
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   flex-wrap: wrap;
   gap: .45rem;
   margin-block: .75rem 1.1rem;
-  margin-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
 }
 .eyebrow {
   margin: 0 0 .5rem;
@@ -153,7 +153,8 @@ h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.
 .source-status-panel {
   position: absolute;
   z-index: 2;
-  inset: calc(100% + .45rem) auto auto 0;
+  inset-block-start: calc(100% + .45rem);
+  inset-inline-end: 0;
   width: min(23rem, 100%);
   padding: .85rem 1rem;
   border: 1px solid var(--line);
