@@ -27,6 +27,10 @@ Sources: [Open-Meteo Ensemble API](https://open-meteo.com/en/docs/ensemble-api),
 
 Each resort's daily forecast links to [Windy.com's model comparison](https://community.windy.com/topic/7930/tutorial-how-to-compare-all-forecast-models-for-a-specific-location) at the same latitude and longitude. View differences in forecast timing, wind and temperature there. Windy serves that comparison on its own site. The dashboard's scheduled forecast and model-member odds use the sources above.
 
+## Shredders Online
+
+The header badge estimates how many visitors were active in the last five minutes. It refreshes each minute while the dashboard is visible. The free Stats4U badge uses an image and a visit heartbeat. The dashboard sends no page URL or referrer and skips counting browsers that send Global Privacy Control or Do Not Track. Stats4U processes routine connection data and keeps detailed counter reports private. The badge is hidden when the counter cannot load. [Stats4U privacy policy](https://www.stats4u.net/en/privacy).
+
 ## Snow maps
 
 Open **Snow map** inside a resort's daily forecast for modeled **New snow** (a 24-hour accumulation) and **Snow depth** (snow on the ground at the beginning of that window). The map refreshes with the hourly workflow. Its time window and any retained status are shown in the panel. The layer buttons switch the map and scale, and selecting a square reveals its estimate.

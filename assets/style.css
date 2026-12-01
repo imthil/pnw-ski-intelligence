@@ -113,6 +113,9 @@ nav a {
 .nav-links a:hover { background: #dce9e6; text-decoration: underline; }
 .hero { padding: clamp(1.4rem, 3vw, 2.25rem) var(--gutter) 0; }
 .hero-intro { display: flex; align-items: end; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .65rem; min-width: 0; }
+.shredders-online { display: inline-flex; flex: none; overflow: hidden; border: 1px solid #cad8d3; border-radius: .65rem; }
+.shredders-online img { display: block; }
 .eyebrow {
   margin: 0 0 .5rem;
   color: var(--teal-dark);
@@ -612,6 +615,7 @@ footer a { color: inherit; }
 .error { margin: 1rem var(--gutter); padding: 1rem; color: #653900; background: #fff0d6; }
 
 @media (max-width: 52rem) {
+  .hero-meta { width: 100%; }
   .source-status[open] { flex-basis: 100%; }
   .source-status-panel { position: static; width: min(23rem, 100%); margin-top: .45rem; }
   .road-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

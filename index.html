@@ -6,8 +6,9 @@
   <meta name="description" content="The Daily Gnar brings snow forecasts, ski-weather odds and driving reports for Crystal Mountain, Stevens Pass and Whistler Blackcomb together.">
   <meta name="theme-color" content="#eff4f3">
   <title>The Daily Gnar</title>
-  <link rel="stylesheet" href="assets/style.css?v=gnar-7">
+  <link rel="stylesheet" href="assets/style.css?v=gnar-8">
   <script type="module" src="assets/app.js?v=gnar-7"></script>
+  <script type="module" src="assets/shredders-online.js?v=1"></script>
 </head>
 <body>
   <a class="skip" href="#spotlight">Skip to forecast</a>
@@ -26,10 +27,15 @@
     <div class="hero">
       <div class="hero-intro">
         <div><p class="eyebrow">Pacific Northwest ski forecast</p><h1>The Daily Gnar</h1></div>
-        <details class="source-status">
-          <summary class="status-line"><span class="pulse" hidden></span><span id="freshness" aria-live="polite">Loading forecast…</span></summary>
-          <div class="source-status-panel" id="source-status-panel"><p>Checking data sources…</p></div>
-        </details>
+        <div class="hero-meta">
+          <div class="shredders-online" id="shredders-online" hidden>
+            <img width="119" height="58" alt="Shredders Online. An estimate of recently active visitors." referrerpolicy="no-referrer">
+          </div>
+          <details class="source-status">
+            <summary class="status-line"><span class="pulse" hidden></span><span id="freshness" aria-live="polite">Loading forecast…</span></summary>
+            <div class="source-status-panel" id="source-status-panel"><p>Checking data sources…</p></div>
+          </details>
+        </div>
       </div>
       <section class="spotlight" id="spotlight" aria-label="Featured resort forecast" tabindex="-1">
         <div class="spotlight-controls" role="group" aria-label="Featured resort">
@@ -168,6 +174,10 @@
       </div>
     </section>
   </main>
-  <footer><span>The Daily Gnar</span><a href="https://github.com/imthil/pnw-ski-intelligence">Source code</a></footer>
+  <footer>
+    <span>The Daily Gnar</span>
+    <a href="https://www.stats4u.net/en/privacy">Live counter privacy</a>
+    <a href="https://github.com/imthil/pnw-ski-intelligence">Source code</a>
+  </footer>
 </body>
 </html>
