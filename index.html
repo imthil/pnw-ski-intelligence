@@ -6,8 +6,8 @@
   <meta name="description" content="The Daily Gnar brings snow forecasts, ski-weather odds and driving reports for Crystal Mountain, Stevens Pass and Whistler Blackcomb together.">
   <meta name="theme-color" content="#eff4f3">
   <title>The Daily Gnar</title>
-  <link rel="stylesheet" href="assets/style.css?v=gnar-9">
-  <script type="module" src="assets/app.js?v=gnar-7"></script>
+  <link rel="stylesheet" href="assets/style.css?v=gnar-10">
+  <script type="module" src="assets/app.js?v=gnar-10"></script>
   <script type="module" src="assets/shredders-online.js?v=2"></script>
 </head>
 <body>
@@ -27,8 +27,8 @@
     <div class="hero">
       <p class="eyebrow">Pacific Northwest ski forecast</p>
       <div class="hero-intro">
-        <div class="hero-title-line">
-          <h1>The Daily Gnar</h1>
+        <h1>The Daily Gnar</h1>
+        <div class="hero-status">
           <div class="status-line shredders-online" id="shredders-online" hidden>
             <span class="pulse" aria-hidden="true"></span>
             <span>Shredders Online</span>
@@ -36,11 +36,14 @@
               <img height="34" alt="Estimated number of recently active visitors" referrerpolicy="no-referrer">
             </span>
           </div>
+          <details class="source-status">
+            <summary class="status-line">
+              <span class="pulse" aria-hidden="true" hidden></span><span class="source-label-compact" aria-hidden="true">Sources</span>
+              <span id="freshness" class="source-label-full" aria-live="polite">Loading sources…</span>
+            </summary>
+            <div class="source-status-panel" id="source-status-panel"><p>Checking data sources…</p></div>
+          </details>
         </div>
-        <details class="source-status">
-          <summary class="status-line"><span class="pulse" hidden></span><span id="freshness" aria-live="polite">Loading forecast…</span></summary>
-          <div class="source-status-panel" id="source-status-panel"><p>Checking data sources…</p></div>
-        </details>
       </div>
       <section class="spotlight" id="spotlight" aria-label="Featured resort forecast" tabindex="-1">
         <div class="spotlight-controls" role="group" aria-label="Featured resort">

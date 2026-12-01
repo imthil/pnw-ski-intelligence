@@ -330,29 +330,32 @@ function showSourceStatus(batch, data, failed) {
   const pulse = document.querySelector(".source-status .pulse");
   const label = document.querySelector("#freshness");
   const panel = document.querySelector("#source-status-panel");
+  const checkedAt = batch?.checked_at ?? data.attempted_at;
+  const checkTime = checkedAt ? stamp(checkedAt) : "";
+  const checkLabel = checkTime ? ` · ${checkTime}` : "";
+  const checkDetail = checkTime ? `<p>Last checked <time datetime="${escapeHTML(checkedAt)}">${checkTime}</time></p>` : "";
   pulse.hidden = false;
   if (!batch) {
     const current = Object.values(data.resorts).filter(r => !expired(r.ensemble, "fetched_at", hourlyFreshness)).length;
-    const attempt = data.attempted_at ? ` · ${stamp(data.attempted_at)}` : "";
     label.textContent = current === 3
-      ? `Forecast current${attempt}`
-      : `${failed ? "Forecast unavailable" : current ? "Partial forecast coverage" : "No current forecast"}${attempt}`;
+      ? `Forecast current${checkLabel}`
+      : `${failed ? "Forecast unavailable" : current ? "Partial forecast coverage" : "No current forecast"}${checkLabel}`;
     pulse.classList.toggle("stale", current < 3);
-    panel.innerHTML = "<h2>Source coverage</h2><p>Coverage details are unavailable for this update.</p>";
+    panel.innerHTML = `<h2>Source coverage</h2>${checkDetail}<p>Coverage details are unavailable for this update.</p>`;
     return;
   }
   const rows = batch.health.map(({ name, current, total }) => `<div><dt>${escapeHTML(name)}</dt>
     <dd class="${current < total ? "source-limited" : ""}">${current} of ${total} current</dd></div>`).join("");
   const releases = batch.model_releases.map(({ name, run_at }) => `<div><dt>${escapeHTML(name)}</dt>
     <dd>${run_at ? `<time datetime="${escapeHTML(run_at)}">${stamp(run_at)}</time>` : "Time unavailable"}</dd></div>`).join("");
-  panel.innerHTML = `<h2>Source coverage at last check</h2><dl>${rows}</dl>
+  panel.innerHTML = `<h2>Source coverage at last check</h2>${checkDetail}<dl>${rows}</dl>
     <p>Each source keeps its own report time.</p>
     <details><summary>Latest model cycles</summary><dl>${releases}</dl>
     <p>Open-Meteo reports these cycle times. A forecast may pick up a new cycle on a later check.</p></details>`;
   const stale = expired(batch, "checked_at", hourlyFreshness);
   const limited = batch.health.some(({ current, total }) => current < total);
   const message = stale ? "Last source check" : limited ? "Some sources limited" : "Sources checked";
-  label.textContent = `${message} · ${stamp(batch.checked_at)}`;
+  label.textContent = `${message}${checkLabel}`;
   pulse.classList.toggle("stale", stale || limited);
 }
 
