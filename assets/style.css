@@ -111,9 +111,17 @@ nav a {
 .nav-links { display: flex; justify-content: end; flex-wrap: wrap; gap: .05rem .3rem; margin-left: auto; }
 .nav-links a { padding: .25rem .66rem; color: #314b51; border-radius: .55rem; font-size: .9rem; }
 .nav-links a:hover { background: #dce9e6; text-decoration: underline; }
-.hero { padding: clamp(1.4rem, 3vw, 2.25rem) var(--gutter) 0; }
-.hero-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-bottom: 1.1rem; }
-.hero-status { position: relative; display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.hero { padding-top: clamp(1.4rem, 3vw, 2.25rem); }
+.hero-heading, .hero > .spotlight { margin-inline: var(--gutter); }
+.hero-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-block: .75rem 1.1rem;
+  margin-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
 .eyebrow {
   margin: 0 0 .5rem;
   color: var(--teal-dark);
@@ -132,6 +140,9 @@ h1 { font-size: clamp(2.45rem, 6.5vw, 4.6rem); font-weight: 820; line-height: 1.
   font-size: .875rem;
 }
 .shredders-online { display: inline-flex; align-items: center; white-space: nowrap; }
+.shredders-online:not(.count-available) .pulse { background: #687a7e; }
+.shredders-online-label:not([href]) { color: inherit; }
+.shredders-online-empty { margin-inline-start: .35rem; }
 .shredders-online-count { height: 16px; margin-inline-start: .35rem; overflow: hidden; mix-blend-mode: multiply; }
 /* Keep the live digits from the provider's single-row image. The label and frame are part of the site. */
 .shredders-online-count img { display: block; max-width: none; margin: -5px -13px 0 -66px; }
