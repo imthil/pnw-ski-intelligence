@@ -6,7 +6,7 @@
   <meta name="description" content="The Daily Gnar brings snow forecasts, ski-weather odds and driving reports for Crystal Mountain, Stevens Pass and Whistler Blackcomb together.">
   <meta name="theme-color" content="#eff4f3">
   <title>The Daily Gnar</title>
-  <link rel="stylesheet" href="assets/style.css?v=gnar-15">
+  <link rel="stylesheet" href="assets/style.css?v=gnar-16">
   <script type="module" src="assets/app.js?v=gnar-10"></script>
   <script type="module" src="assets/shredders-online.js?v=3"></script>
 </head>
@@ -146,22 +146,47 @@
       </div>
     </section>
     <section class="method" id="method" aria-labelledby="method-title">
-      <div><p class="eyebrow">FORECAST METHOD</p><h2 id="method-title">How to read the odds</h2></div>
+      <h2 id="method-title">How to read the odds</h2>
+      <p class="method-lead">A 60% chance means about 6 in 10 forecast runs meet the conditions.</p>
       <div class="day-key">
-        <p><strong>Daily ski-weather odds</strong></p>
-        <ul class="day-key-items" role="list" aria-label="Daily outlook ranges">
+        <p><strong>Daily ratings</strong> use Favorable odds.</p>
+        <ul class="day-key-items" role="list" aria-label="Daily ratings by Favorable odds">
           <li class="day-badge day-good"><span aria-hidden="true">✓</span> Good <span>60%+</span></li>
           <li class="day-badge day-mixed"><span aria-hidden="true">–</span> Mixed <span>30–59%</span></li>
           <li class="day-badge day-low"><span aria-hidden="true">!</span> Low <span>0–29%</span></li>
         </ul>
       </div>
       <div class="method-grid">
-        <article><h3>Powder</h3><p>At least <span data-measure="snow" data-value="15">15 cm</span> of modeled snow in the 24 hours ending 8 a.m., with a ski-hours high at or below <span data-measure="temperature" data-value="0" data-precise>0 °C</span>.</p></article>
-        <article><h3>Favorable</h3><p>At least <span data-measure="snow" data-value="5">5 cm</span> in the same snow window, a ski-hours high at or below <span data-measure="temperature" data-value="2" data-precise>2 °C</span> and peak sustained <span data-measure="altitude" data-value="10">10 m</span> wind at or below <span data-measure="wind" data-value="40">40 km/h</span>.</p></article>
-        <article><h3>Weekend</h3><p>Share of members meeting each threshold on either day. Resorts rank by favorable share, then powder share. Each probability requires at least 20 complete members.</p></article>
+        <article>
+          <h3>Powder</h3>
+          <p>A cold day with a deeper layer of fresh snow.</p>
+          <dl class="method-conditions">
+            <div><dt>Fresh snow by 8 a.m.</dt><dd>At least <span data-measure="snow" data-value="15">15 cm</span></dd></div>
+            <div><dt>Daytime high</dt><dd><span data-measure="temperature" data-value="0" data-precise>0 °C</span> or colder</dd></div>
+          </dl>
+        </article>
+        <article>
+          <h3>Favorable</h3>
+          <p>Some fresh snow, cool temperatures, and manageable wind.</p>
+          <dl class="method-conditions">
+            <div><dt>Fresh snow by 8 a.m.</dt><dd>At least <span data-measure="snow" data-value="5">5 cm</span></dd></div>
+            <div><dt>Daytime high</dt><dd><span data-measure="temperature" data-value="2" data-precise>2 °C</span> or colder</dd></div>
+            <div><dt>Peak sustained wind</dt><dd><span data-measure="wind" data-value="40">40 km/h</span> or less</dd></div>
+          </dl>
+        </article>
+        <article>
+          <h3>Weekend</h3>
+          <p>Use these odds to pick a resort when either day works for you.</p>
+          <p>The Powder and Favorable odds each count runs where <strong>at least one day</strong> meets that rule, whether it’s Saturday, Sunday, or both.</p>
+        </article>
       </div>
-      <p class="method-foot">Snow ranges cover the middle 80% of model totals. Ski hours are 9 a.m.–4 p.m. resort local time, sampled hourly before 4 p.m. Model odds are uncalibrated and exclude lift, road and avalanche conditions. See <a href="https://open-meteo.com/en/docs/ensemble-api">Open-Meteo ensemble data</a> and the <a href="https://github.com/imthil/pnw-ski-intelligence">calculation and source notes</a>.</p>
-      <p class="method-foot">The unit switch converts dashboard measurements for display. Agency forecast and road notices keep their source units.</p>
+      <p class="method-window">Fresh snow covers the 24 hours ending at 8 a.m. Daytime covers 9 a.m. to 4 p.m. at the resort.</p>
+      <details class="method-details">
+        <summary>Forecast details</summary>
+        <p>Odds use at least 20 complete model runs. Snow ranges show the middle 80% of modeled totals. Daytime readings are sampled hourly before 4 p.m. Wind is modeled at <span data-measure="altitude" data-value="10">10 m</span> above the ground.</p>
+        <p>The weekend comparison ranks resorts by Favorable odds, with Powder odds as the tiebreaker. Lift, road, and avalanche conditions have separate reports. Agency notices keep their original units.</p>
+        <p><a href="https://open-meteo.com/en/docs/ensemble-api">Open-Meteo ensemble data</a> · <a href="https://github.com/imthil/pnw-ski-intelligence">Calculation and source notes</a></p>
+      </details>
     </section>
     <section class="sources" aria-labelledby="operations-title">
       <div><p class="eyebrow">BEFORE YOU GO</p><h2 id="operations-title">Official reports</h2></div>

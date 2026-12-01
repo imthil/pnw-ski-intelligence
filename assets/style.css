@@ -610,10 +610,26 @@ summary { cursor: pointer; }
 .road-events time { display: block; color: var(--muted); font-size: .875rem; }
 .closure { color: #972e1c; }
 .method-grid, .source-grid { margin-top: 1.15rem; }
-.method-grid article, .source-grid article { padding-top: .75rem; border-top: 2px solid #b8d3db; }
-.method-grid p, .method-foot { max-width: 66ch; color: var(--muted); }
+.source-grid article { padding-top: .75rem; border-top: 2px solid #b8d3db; }
+.method-grid article { padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--white); }
+.method-lead, .method-window, .method-details, .method-grid p { color: var(--muted); }
+.method-lead { margin-top: .55rem; }
 .method-grid p { margin-top: .45rem; }
-.method-foot { margin-top: 1.1rem; }
+.method-conditions { margin-top: .6rem; font-size: .9rem; }
+.method-conditions > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .05rem .6rem;
+  padding: .35rem 0;
+  border-top: 1px solid var(--line);
+}
+.method-conditions dt { color: var(--muted); }
+.method-conditions dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.method-window { margin-top: .85rem; font-size: .9rem; }
+.method-details { max-width: 68ch; margin-top: .3rem; font-size: .9rem; }
+.method-details summary { padding: .7rem 0; color: var(--teal-dark); font-weight: 680; }
 .sources { background: #e5eef1; }
 .sources a { display: block; width: fit-content; margin-top: .45rem; }
 footer {
@@ -630,6 +646,7 @@ footer a { color: inherit; }
 .error { margin: 1rem var(--gutter); padding: 1rem; color: #653900; background: #fff0d6; }
 
 @media (max-width: 52rem) {
+  .method-grid { grid-template-columns: 1fr; gap: .65rem; }
   .road-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .road-card:last-child { grid-column: 1 / -1; }
   .section-head { display: block; }
@@ -668,7 +685,7 @@ footer a { color: inherit; }
   .snow-trend { padding-inline: .65rem; }
   main > .weekend { grid-template-columns: 1fr; gap: .95rem; }
   .weekend-table th, .weekend-table td { padding-inline: .47rem; }
-  .method-grid, .source-grid { grid-template-columns: 1fr; gap: .65rem; }
+  .source-grid { grid-template-columns: 1fr; gap: .65rem; }
   .forecast-content { padding: .75rem; }
   .daily-overview th, .daily-overview td { padding: .5rem .4rem; font-size: .875rem; }
   .daily-overview .day-badge { padding-inline: .3rem; gap: .23rem; }
