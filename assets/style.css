@@ -707,6 +707,7 @@ footer a { color: inherit; }
 
 @media (max-width: 22.5rem) {
   .brand span { display: none; }
+  .hero-status .status-line { padding-inline: .4rem; }
 }
 
 @media (forced-colors: active) {
