@@ -4,6 +4,7 @@ on:
     branches: [main]
   schedule:
     - cron: "17 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
+    outputs:
+      publish: ${{ steps.check.outputs.refresh }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,21 +27,51 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Check whether a refresh is needed
+        id: check
+        shell: bash
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          log="$RUNNER_TEMP/daily-gnar-refresh.log"
+          printf 'Triggered by %s%s at %s\n' "$GITHUB_EVENT_NAME" "${SCHEDULE:+ ($SCHEDULE)}" "$(date -u +%FT%TZ)" | tee "$log"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && python -u -m scripts.refresh_dashboard --check-published 2>&1 | tee -a "$log"; then
+            echo "refresh=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "refresh=true" >> "$GITHUB_OUTPUT"
+          fi
       - run: python -m unittest discover -s tests -v
+        if: steps.check.outputs.refresh == 'true'
       - run: node --test tests/test_*.mjs
+        if: steps.check.outputs.refresh == 'true'
       - uses: actions/cache/restore@v4
+        if: steps.check.outputs.refresh == 'true'
         with:
           path: .forecast-cache
           key: ski-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ski-snapshot-v2-
       - name: Refresh all sources and prepare the hourly dashboard
+        if: steps.check.outputs.refresh == 'true'
+        shell: bash
         run: |
+          log="$RUNNER_TEMP/daily-gnar-refresh.log"
           for file in forecast snow-maps roads terrain snow-depth storm-watch-verification; do
             if [ -f ".forecast-cache/$file.json" ]; then
               cp ".forecast-cache/$file.json" "data/$file.json"
             fi
           done
-          python -m scripts.refresh_dashboard
+          for attempt in 1 2; do
+            printf '%s Dashboard refresh attempt %s of 2\n' "$(date -u +%FT%TZ)" "$attempt" | tee -a "$log"
+            if timeout --kill-after=10s 4m python -u -m scripts.refresh_dashboard 2>&1 | tee -a "$log"; then
+              break
+            else
+              status=$?
+              printf 'Refresh attempt %s exited with status %s.\n' "$attempt" "$status" | tee -a "$log"
+              if [[ "$attempt" == 2 ]]; then exit "$status"; fi
+              echo "Retrying the refresh in 10 seconds." | tee -a "$log"
+              sleep 10
+            fi
+          done
           mkdir -p .forecast-cache _site/data
           cp data/forecast.json data/roads.json data/snow-maps.json data/terrain.json data/snow-depth.json data/storm-watch-verification.json .forecast-cache/
           cp data/*.json _site/data/
@@ -46,16 +79,28 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - uses: actions/cache/save@v4
+        if: steps.check.outputs.refresh == 'true'
         continue-on-error: true
         with:
           path: .forecast-cache
           key: ski-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v4
+        if: steps.check.outputs.refresh == 'true'
         with:
           path: _site
+      - name: Archive refresh and retry logs
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: daily-gnar-refresh-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/daily-gnar-refresh.log
+          retention-days: 14
+          if-no-files-found: ignore
 
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

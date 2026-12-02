@@ -1,4 +1,5 @@
 """Refresh every live source for one shared dashboard snapshot."""
+from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
@@ -20,6 +21,7 @@ MODELS = (
     ("api", "cmc_gem_hrdps", "HRDPS"),
 )
 HOURLY_LIMIT = 2.5
+SCHEDULE_WINDOW = timedelta(minutes=50)
 
 
 def previous(path):
@@ -68,6 +70,26 @@ def recent(report, field, now, hours):
 def still_valid(report, field, now):
     end = timestamp(report.get(field))
     return bool(end and end > now)
+
+
+def published_recent(now):
+    url = f"{storm_watch.PUBLIC_DATA}dashboard.json?check={int(now.timestamp())}"
+    try:
+        snapshot = forecast.request(url)
+    except (OSError, ValueError) as error:
+        print(f"Published snapshot could not be checked ({type(error).__name__}). Refresh needed.")
+        return False
+    if not isinstance(snapshot, dict) or snapshot.get("schema") != 1:
+        print("Published snapshot is missing or unsupported. Refresh needed.")
+        return False
+    checked = timestamp(snapshot.get("checked_at"))
+    if checked is None or checked > now + timedelta(minutes=1):
+        print("Published snapshot has an invalid check time. Refresh needed.")
+        return False
+    fresh = now - checked < SCHEDULE_WINDOW
+    decision = "Skip this scheduled check" if fresh else "Refresh needed"
+    print(f"Published snapshot checked at {checked.isoformat()}. {decision}.")
+    return fresh
 
 
 def coverage(name, checks):
@@ -125,7 +147,13 @@ def build(now):
 
 
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check-published", action="store_true",
+                        help="Exit successfully when the published snapshot was checked within 50 minutes")
+    args = parser.parse_args()
     now = datetime.now(timezone.utc).replace(microsecond=0)
+    if args.check_published:
+        return 0 if published_recent(now) else 1
     batch, archive = build(now)
     for name, data in batch["sources"].items():
         storm_watch.write_snapshot(name, data)
@@ -137,4 +165,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

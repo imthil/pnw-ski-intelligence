@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Generate a static, timestamped ski forecast. Uses only the standard library."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from datetime import date, datetime, time, timedelta, timezone
 from html import unescape
+from http.client import IncompleteRead
 import json
 import math
 import os
@@ -12,7 +14,7 @@ from statistics import median
 from threading import BoundedSemaphore
 from time import sleep
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -34,29 +36,40 @@ CANADA_URL = "https://weather.gc.ca/data/forecast/fpcn11.cwvr.html"
 USER_AGENT = "PNW-Ski-Intelligence/1.0 (https://github.com/imthil/pnw-ski-intelligence)"
 WEATHER_API = "https://api.open-meteo.com/"
 WEATHER_CONNECTIONS = BoundedSemaphore(3)
+RETRYABLE_HTTP = {500, 502, 503, 504}
 
 
 def request(url, *, headers=None, body=None, raw=False):
     req = Request(url, data=body, headers={"User-Agent": USER_AGENT, **(headers or {})})
+    # Maps, storm guidance, and model metadata share this host during a refresh.
+    connection = WEATHER_CONNECTIONS if url.startswith(WEATHER_API) else nullcontext()
 
     def read():
-        with urlopen(req, timeout=18) as response:
-            return response.read().decode("utf-8") if raw else json.load(response)
+        try:
+            with connection, urlopen(req, timeout=18) as response:
+                return response.read().decode("utf-8") if raw else json.load(response)
+        except IncompleteRead as error:
+            raise ConnectionError("Incomplete feed response") from error
 
-    if not url.startswith(WEATHER_API):
+    if body is not None:
         return read()
-    # Maps, storm guidance, and model metadata share this host during a refresh.
-    with WEATHER_CONNECTIONS:
+    host = urlsplit(url).hostname
+    for attempt in (1, 2):
         try:
             return read()
-        except HTTPError as error:
-            if error.code not in (502, 503, 504):
+        except (URLError, TimeoutError, ConnectionError) as error:
+            if isinstance(error, HTTPError):
+                reason = f"HTTP {error.code}"
+                retryable = error.code in RETRYABLE_HTTP
+                error.close()
+            else:
+                reason = type(error.reason if isinstance(error, URLError) else error).__name__
+                retryable = True
+            if attempt == 2 or not retryable:
+                print(f"{host}: request failed ({reason}).")
                 raise
-        except (URLError, TimeoutError, ConnectionError):
-            pass
-    sleep(1)
-    with WEATHER_CONNECTIONS:
-        return read()
+            print(f"{host}: attempt {attempt} failed ({reason}); retrying once.")
+            sleep(2)
 
 
 def percentile(values, fraction):

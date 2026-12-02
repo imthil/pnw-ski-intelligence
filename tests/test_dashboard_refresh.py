@@ -80,15 +80,35 @@ class DashboardRefreshTests(unittest.TestCase):
                 "name": "GFS", "run_at": "2023-11-14T22:13:20+00:00", "available_at": "2023-11-14T23:13:20+00:00",
             })
 
-    def test_open_meteo_retries_connection_failures_and_respects_rate_limits(self):
+    def test_public_feeds_retry_connection_failures_once(self):
+        for url in ("https://api.open-meteo.com/v1/forecast", "https://api.weather.gov/points/47,-121"):
+            with (
+                self.subTest(url=url),
+                patch.object(refresh.forecast, "urlopen", side_effect=[URLError(TimeoutError()), BytesIO(b'{"ok":true}')]) as open_url,
+                patch.object(refresh.forecast, "sleep") as wait,
+            ):
+                self.assertEqual(refresh.forecast.request(url), {"ok": True})
+                self.assertEqual(open_url.call_count, 2)
+                wait.assert_called_once_with(2)
+
+    def test_rate_limited_requests_and_posts_are_not_retried(self):
         url = "https://api.open-meteo.com/v1/forecast"
-        with (
-            patch.object(refresh.forecast, "urlopen", side_effect=[URLError(TimeoutError()), BytesIO(b'{"ok":true}')]) as open_url,
-            patch.object(refresh.forecast, "sleep"),
-        ):
-            self.assertEqual(refresh.forecast.request(url), {"ok": True})
-            self.assertEqual(open_url.call_count, 2)
-        with patch.object(refresh.forecast, "urlopen", side_effect=HTTPError(url, 429, "Rate limited", {}, None)) as open_url:
+        with patch.object(refresh.forecast, "urlopen", side_effect=HTTPError(url, 429, "Rate limited", {}, BytesIO())) as open_url:
             with self.assertRaises(HTTPError):
                 refresh.forecast.request(url)
             self.assertEqual(open_url.call_count, 1)
+        with patch.object(refresh.forecast, "urlopen", side_effect=URLError(TimeoutError())) as open_url:
+            with self.assertRaises(URLError):
+                refresh.forecast.request(url, body=b"{}")
+            self.assertEqual(open_url.call_count, 1)
+
+    def test_backup_uses_the_published_check_time(self):
+        for minutes, already_current in ((30, True), (50, False), (90, False), (-2, False)):
+            snapshot = {"schema": 1, "checked_at": (self.now - timedelta(minutes=minutes)).isoformat()}
+            with self.subTest(age=minutes), patch.object(refresh.forecast, "request", return_value=snapshot) as request:
+                self.assertIs(refresh.published_recent(self.now), already_current)
+                self.assertIn("/data/dashboard.json?check=", request.call_args.args[0])
+
+    def test_an_unreadable_snapshot_allows_recovery(self):
+        with patch.object(refresh.forecast, "request", side_effect=OSError):
+            self.assertFalse(refresh.published_recent(self.now))

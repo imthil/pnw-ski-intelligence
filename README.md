@@ -10,7 +10,9 @@ Ski-weather guidance, snow depth, terrain, and driving reports for Crystal Mount
 
 The refresh and deployment run together. Open the check time in the header to see coverage for each source and the latest model cycles reported by Open-Meteo. Each source can have a different observation, report, or model release time. A new dashboard check may use the same forecast run if the provider has yet to publish the next one. Cycle metadata describes provider availability. The forecast endpoints do not identify the exact cycle behind each point response. [Open-Meteo model updates](https://open-meteo.com/en/docs/model-updates).
 
-GitHub can [delay or disable scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The header and hourly forecast features flag checks older than 2½ hours. Observations and official reports also have source-specific freshness limits described below.
+The schedule has a second checkpoint at 47 minutes past each hour. Both scheduled checkpoints skip fetching when the published snapshot is less than 50 minutes old. Pushes and manual runs refresh on demand. Temporary public feed connection errors and selected server errors get one retry. A failed refresh process gets one more attempt before the run fails and the previous site remains published. Under each [Actions run](https://github.com/imthil/pnw-ski-intelligence/actions/workflows/pages.yml), the **Artifacts** section retains the freshness decision, retry messages, and coverage counts for 14 days.
+
+GitHub can [delay or drop scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Both checkpoints depend on the same GitHub scheduler. The header and hourly forecast features flag checks older than 2½ hours. Observations and official reports also have source-specific freshness limits described below.
 
 ## Forecast interpretation
 
