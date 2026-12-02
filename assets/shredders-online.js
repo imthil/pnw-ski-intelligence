@@ -35,7 +35,7 @@ export function mountShreddersOnline(doc, page, visitor) {
     showCount(false);
     label.href = readOnlyUrl;
     label.title = "Open the live count at Stats4U in a new tab";
-    label.setAttribute("aria-label", `Shredders Online. ${label.title}`);
+    label.setAttribute("aria-label", `${label.textContent.trim()}. ${label.title}`);
   });
 
   async function update() {

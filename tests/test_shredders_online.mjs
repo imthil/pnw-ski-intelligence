@@ -8,7 +8,10 @@ function badgeFixture() {
   const image = new EventTarget();
   const count = { hidden: true, querySelector: () => image };
   const fallback = { hidden: false };
-  const label = { setAttribute() {} };
+  const label = {
+    textContent: "Shredders Here 🤘",
+    setAttribute(name, value) { this[name] = value; },
+  };
   const elements = {
     ".shredders-online-label": label,
     ".shredders-online-count": count,
@@ -73,6 +76,7 @@ test("a blocked count stays visible as unavailable with a read-only link and no 
   assert.equal(count.hidden, true);
   assert.equal(fallback.hidden, false);
   assert.equal(new URL(label.href).searchParams.get("rl"), "1");
+  assert.match(label["aria-label"], /^Shredders Here 🤘\./);
 
   clock.mock.mockImplementation(() => start + 60_000);
   doc.dispatchEvent(new Event("visibilitychange"));
